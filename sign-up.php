@@ -16,16 +16,19 @@ if (isset($_POST['email'])) {
         $data = $result;
     }
 }
+
+$isDarkTheme = (isset($_COOKIE['abacoos-theme']) && $_COOKIE['abacoos-theme'] === 'dark');
+$themeClass = $isDarkTheme ? 'dark-mode' : '';
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="<?= $themeClass; ?>">
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Abacoos - Sign up</title>
 
-    <?php include($_SERVER["DOCUMENT_ROOT"] . '/' . WEB_ROOT . '/include/global-css.php'); ?>
+    <?php include SRV_ROOT . 'include/global-css.php'; ?>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 
@@ -34,10 +37,82 @@ if (isset($_POST['email'])) {
             --neu-bg: #e6e7ee;
             --neu-text: #44476A;
             --neu-muted: #7e879b;
-            --neu-primary: #2D4CC8;
-            --neu-primary-hover: #1f3bb3;
+            --neu-primary: #21AC4D;
+            --neu-primary-hover: #1b9241;
             --neu-shadow-dark: #b8b9be;
             --neu-shadow-light: #ffffff;
+        }
+
+        body.dark-mode {
+            --neu-bg: #121214;
+            --neu-text: #e2e8f0;
+            --neu-muted: #94a3b8;
+        }
+
+        body.dark-mode .auth-card {
+            background: #18191c !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+        }
+
+        body.dark-mode .neu-input {
+            background: #141416 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+            color: #f8fafc !important;
+        }
+
+        body.dark-mode .neu-input:focus {
+            border-color: #21AC4D !important;
+            box-shadow: 0 0 0 3px rgba(33, 172, 77, 0.25) !important;
+        }
+
+        body.dark-mode .auth-canvas {
+            background: #121214 !important;
+        }
+
+        body.dark-mode .auth-footer-text,
+        body.dark-mode .auth-link-secondary {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .toggle-password-btn {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .neu-btn-secondary {
+            background: #141416 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+            color: #e2e8f0 !important;
+        }
+
+        body.dark-mode .neu-btn-secondary:hover {
+            background: #18191c !important;
+            border-color: #21AC4D !important;
+            color: #21AC4D !important;
+            box-shadow: none !important;
+        }
+
+        body.dark-mode .neu-btn-secondary:active {
+            background: #121214 !important;
+            box-shadow: none !important;
+        }
+
+        body.dark-mode .neu-divider::before,
+        body.dark-mode .neu-divider::after {
+            border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        body.dark-mode .invalid-alert-pill {
+            background: rgba(239, 68, 68, 0.12) !important;
+            color: #fca5a5 !important;
+            border: 1px solid rgba(239, 68, 68, 0.3) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        body.dark-mode .invalid-alert-pill i {
+            color: #f87171 !important;
         }
 
         body {
@@ -57,8 +132,8 @@ if (isset($_POST['email'])) {
             padding: 2.5rem 1.25rem;
             position: relative;
             background: 
-                radial-gradient(circle at 18% 18%, rgba(45, 76, 200, 0.06) 0%, transparent 45%),
-                radial-gradient(circle at 82% 82%, rgba(45, 76, 200, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 18% 18%, rgba(33, 172, 77, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 82% 82%, rgba(33, 172, 77, 0.05) 0%, transparent 45%),
                 var(--neu-bg);
         }
 
@@ -87,7 +162,7 @@ if (isset($_POST['email'])) {
         .auth-pill-hint {
             display: inline-flex;
             align-items: center;
-            background: rgba(45, 76, 200, 0.08);
+            background: rgba(33, 172, 77, 0.08);
             color: var(--neu-primary);
             font-size: 0.75rem;
             font-weight: 700;
@@ -96,7 +171,7 @@ if (isset($_POST['email'])) {
             padding: 0.35rem 0.95rem;
             border-radius: 50px;
             margin-top: 0.25rem;
-            margin-bottom: 1.75rem;
+            margin-bottom: 0.5rem;
         }
 
         .neu-label {
@@ -151,7 +226,7 @@ if (isset($_POST['email'])) {
             outline: none;
             border-color: var(--neu-primary);
             background: #f0f2f8;
-            box-shadow: inset 1.5px 1.5px 4px var(--neu-shadow-dark), inset -1.5px -1.5px 4px var(--neu-shadow-light), 0 0 0 3px rgba(45, 76, 200, 0.15);
+            box-shadow: inset 1.5px 1.5px 4px var(--neu-shadow-dark), inset -1.5px -1.5px 4px var(--neu-shadow-light), 0 0 0 3px rgba(33, 172, 77, 0.15);
         }
 
         .neu-input-wrapper:focus-within .neu-input-icon {
@@ -200,7 +275,7 @@ if (isset($_POST['email'])) {
             font-weight: 700;
             font-size: 0.96rem;
             letter-spacing: 0.02em;
-            box-shadow: 0 8px 20px -4px rgba(45, 76, 200, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 20px -4px rgba(33, 172, 77, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -211,14 +286,14 @@ if (isset($_POST['email'])) {
 
         .neu-btn-primary:hover {
             transform: translateY(-1.5px);
-            box-shadow: 0 12px 24px -4px rgba(45, 76, 200, 0.55);
+            box-shadow: 0 12px 24px -4px rgba(33, 172, 77, 0.55);
             color: #ffffff !important;
             text-decoration: none;
         }
 
         .neu-btn-primary:active {
             transform: translateY(1px);
-            box-shadow: 0 4px 10px rgba(45, 76, 200, 0.4);
+            box-shadow: 0 4px 10px rgba(33, 172, 77, 0.4);
         }
 
         .neu-divider {
@@ -285,17 +360,25 @@ if (isset($_POST['email'])) {
         }
 
         .invalid-alert-pill {
-            background: #fee2e2;
+            background: #fef2f2;
             color: #b91c1c;
             border: 1px solid #fecaca;
-            border-radius: 10px;
-            padding: 0.6rem 0.9rem;
-            font-size: 0.82rem;
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+            font-size: 0.84rem;
             font-weight: 600;
-            margin-bottom: 1.15rem;
+            margin-bottom: 1.25rem;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .invalid-alert-pill i {
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            color: #dc2626;
         }
 
         @media (max-width: 576px) {
@@ -310,15 +393,49 @@ if (isset($_POST['email'])) {
     </style>
 </head>
 
-<body>
+<body class="<?= $themeClass; ?>">
+    <script>
+        if (document.documentElement.classList.contains('dark-mode') && !document.body.classList.contains('dark-mode')) {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
     <main>
-        <section class="auth-canvas">
+        <section class="auth-canvas position-relative">
+            <!-- Top Right Theme Toggle -->
+            <div style="position: absolute; top: 18px; right: 18px; z-index: 10;">
+                <label for="themeToggle" class="themeToggle st-sunMoonThemeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+                    <input type="checkbox" id="themeToggle" class="themeToggleInput" <?= $isDarkTheme ? 'checked' : ''; ?> />
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" stroke="none">
+                        <mask id="moon-mask">
+                            <rect x="0" y="0" width="20" height="20" fill="white" />
+                            <circle cx="11" cy="3" r="8" fill="black" />
+                        </mask>
+                        <circle class="sunMoon" cx="10" cy="10" r="8" mask="url(#moon-mask)" />
+                        <g>
+                            <circle class="sunRay sunRay1" cx="18" cy="10" r="1.5" />
+                            <circle class="sunRay sunRay2" cx="14" cy="16.928" r="1.5" />
+                            <circle class="sunRay sunRay3" cx="6" cy="16.928" r="1.5" />
+                            <circle class="sunRay sunRay4" cx="2" cy="10" r="1.5" />
+                            <circle class="sunRay sunRay5" cx="6" cy="3.1718" r="1.5" />
+                            <circle class="sunRay sunRay6" cx="14" cy="3.1718" r="1.5" />
+                        </g>
+                    </svg>
+                </label>
+            </div>
+
             <div class="auth-card animate__animated animate__fadeIn">
                 <!-- Header Branding -->
-                <div class="text-center">
-                    <div class="auth-title">ABACOOS</div>
-                    <div class="auth-pill-hint">
-                        <i class="fa-solid fa-user-plus mr-1" style="font-size: 0.72rem;"></i> Create Account
+                <div class="text-center mb-4">
+                    <div class="d-block mb-2">
+                        <a href="<?= WEB_ROOT; ?>" class="d-inline-block">
+                            <img src="<?= WEB_ROOT; ?>assets/img/brand/logo.png" alt="Abacoos Logo" class="auth-brand-logo app-brand-logo opt3-brand-img-light" style="max-height: 40px; width: auto; object-fit: contain;">
+                            <img src="<?= WEB_ROOT; ?>assets/img/brand/logo-dark.png" alt="Abacoos Logo" class="auth-brand-logo app-brand-logo opt3-brand-img-dark" style="max-height: 40px; width: auto; object-fit: contain;">
+                        </a>
+                    </div>
+                    <div>
+                        <div class="auth-pill-hint">
+                            <i class="fa-solid fa-user-plus mr-1" style="font-size: 0.72rem;"></i> Create Account
+                        </div>
                     </div>
                 </div>
 
@@ -440,8 +557,6 @@ if (isset($_POST['email'])) {
             </div>
         </section>
     </main>
-
-    <script src="<?= WEB_ROOT; ?>assets/js/formSubmitLoader.js"></script>
 
     <?php include($_SERVER["DOCUMENT_ROOT"] . '/' . WEB_ROOT . '/include/global-js.php'); ?>
 

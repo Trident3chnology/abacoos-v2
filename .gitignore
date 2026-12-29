@@ -1,2 +1,12 @@
 # Superdesign temporary files (never commit)
 .superdesign/tmp/
+
+# Local tooling, backups, and runtime logs
+.git_disabled/
+.vscode/
+.codex/
+.agents/
+graphify-out/
+logs/
+debug-edit-account.txt
+.DS_Store

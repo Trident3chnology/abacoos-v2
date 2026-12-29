@@ -10,15 +10,14 @@ if (!defined('WEB_ROOT')) {
 	<!-- Left Column: Transfer Selection Cards -->
 	<div class="col-12 col-lg-4 mb-4 mb-lg-0">
 		<div class="card bg-primary border-light shadow-soft rounded-2xl p-4 h-100" style="overflow: visible !important;">
-			<span class="text-xs font-weight-black text-gray-700 uppercase tracking-wider block mb-4"
-				style="color: #475569 !important;">
+			<span class="text-xs font-weight-black text-contrast-muted uppercase tracking-wider block mb-4">
 				Transfer Selection
 			</span>
 
 			<!-- Source Account Card (Dark Royal Blue Gradient) -->
 			<div class="card border-0 rounded-2xl p-4 mb-3 position-relative text-white shadow-lg mx-auto w-100 overflow-hidden"
 				id="card-source-summary"
-				style="background: linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 50%, #0f172a 100%); min-height: 165px; max-width: 320px; box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.4);">
+				style="background: linear-gradient(135deg, #1e1b4b 0%, #178338 50%, #0f172a 100%); min-height: 165px; max-width: 320px; box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.4);">
 				<div class="card-specular-sheen" id="sheen-source"></div>
 				<div class="d-flex align-items-center justify-content-between mb-3">
 					<div class="d-flex align-items-center">
@@ -70,8 +69,8 @@ if (!defined('WEB_ROOT')) {
 			<!-- Directional Flow Swap Arrow Divider -->
 			<div class="text-center my-2 position-relative" style="z-index: 5;">
 				<button type="button"
-					class="btn btn-swap-divider d-inline-flex align-items-center justify-content-center border-0 rounded-circle p-0 transition-all duration-200 neu-btn-press"
-					id="btn-swap-accounts" title="Swap Debit and Credit Accounts" style="width: 38px; height: 38px; background: #e6e7ee; box-shadow: 4px 4px 10px #b8b9be, -4px -4px 10px #ffffff;">
+					class="btn btn-swap-divider d-inline-flex align-items-center justify-content-center p-0 neu-btn-press"
+					id="btn-swap-accounts" title="Swap Debit and Credit Accounts">
 					<img src="<?= WEB_ROOT; ?>assets/img/icons/transfer-dropdown.svg" alt="Swap" id="img-swap-icon" style="width: 20px; height: 20px;">
 				</button>
 			</div>
@@ -129,8 +128,7 @@ if (!defined('WEB_ROOT')) {
 			</div>
 
 			<!-- Helper Hint -->
-			<div class="mt-auto pt-3 border-top border-gray-300/40 text-xs text-gray-600 d-flex align-items-center"
-				style="color: #64748b !important;">
+			<div class="mt-auto pt-3 border-top border-gray-300/40 text-xs text-contrast-muted d-flex align-items-center">
 				<i class="fa-solid fa-circle-info mr-2 text-primary"></i>
 				<span>Select source and target sub-accounts to preview live balances.</span>
 			</div>
@@ -143,11 +141,12 @@ if (!defined('WEB_ROOT')) {
 			<form id="form-transfer" enctype="multipart/form-data" method="POST">
 
 				<!-- Row 1: Debit From & Credit To Selectors -->
+				<!-- Row 1: Debit From & Credit To Selectors -->
 				<div class="row">
 					<div class="col-12 col-md-6 mb-4">
 						<label
-							class="text-xs font-weight-black text-gray-700 uppercase tracking-wider mb-2 display-block"
-							for="sel-debit-from" style="color: #334155 !important;">
+							class="text-xs font-weight-black uppercase tracking-wider mb-2 display-block"
+							for="sel-debit-from">
 							Debit From (Source)
 						</label>
 						<div class="d-flex align-items-center bg-primary shadow-inset rounded-pill px-3 py-1.5">
@@ -156,13 +155,13 @@ if (!defined('WEB_ROOT')) {
 									xmlns="http://www.w3.org/2000/svg">
 									<path
 										d="M22 9V17C22 18.1046 21.1046 19 20 19H4C2.89543 19 2 18.1046 2 17V7C2 5.89543 2.89543 5 4 5H20C21.1046 5 22 5.89543 22 7V9ZM22 9H6"
-										stroke="#2D4CC8" stroke-width="2" stroke-linecap="round"
+										stroke="#21AC4D" stroke-width="2" stroke-linecap="round"
 										stroke-linejoin="round"></path>
 								</svg>
 							</div>
 							<select id="sel-debit-from" name="fromAccount"
 								class="custom-select bg-transparent border-0 text-dark font-weight-bold p-0 shadow-none outline-none w-100"
-								style="color: #0f172a !important; height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
+								style="height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
 								required>
 								<option value="">Select Source Sub-Account</option>
 							</select>
@@ -171,8 +170,8 @@ if (!defined('WEB_ROOT')) {
 
 					<div class="col-12 col-md-6 mb-4">
 						<label
-							class="text-xs font-weight-black text-gray-700 uppercase tracking-wider mb-2 display-block"
-							for="sel-credit-to" style="color: #334155 !important;">
+							class="text-xs font-weight-black uppercase tracking-wider mb-2 display-block"
+							for="sel-credit-to">
 							Credit To (Target)
 						</label>
 						<div class="d-flex align-items-center bg-primary shadow-inset rounded-pill px-3 py-1.5">
@@ -187,7 +186,7 @@ if (!defined('WEB_ROOT')) {
 							</div>
 							<select id="sel-credit-to" name="toAccount"
 								class="custom-select bg-transparent border-0 text-dark font-weight-bold p-0 shadow-none outline-none w-100"
-								style="color: #0f172a !important; height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
+								style="height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
 								required>
 								<option value="">Select Target Sub-Account</option>
 							</select>
@@ -198,7 +197,7 @@ if (!defined('WEB_ROOT')) {
 				<!-- Row 2: Transfer Amount Section -->
 				<div class="mb-4">
 					<label class="text-xs font-weight-black uppercase tracking-wider mb-2 display-block"
-						for="txt-transfer-amount" style="color: #475569 !important; font-size: 0.75rem;">
+						for="txt-transfer-amount" style="font-size: 0.75rem;">
 						TRANSFER AMOUNT
 					</label>
 
@@ -206,15 +205,15 @@ if (!defined('WEB_ROOT')) {
 						class="d-flex align-items-center justify-content-between bg-primary shadow-inset rounded-pill px-3 py-2">
 						<div class="d-flex align-items-center flex-grow-1 mr-2 position-relative">
 							<span class="font-weight-black mr-1 currency-peso" id="lbl-peso-symbol"
-								style="color: #94a3b8; font-size: 0.92rem; line-height: 1; vertical-align: super; transform: translateY(-0.25em); transition: color 180ms ease;">₱</span>
+								style="font-size: 0.92rem; line-height: 1; vertical-align: super; transform: translateY(-0.25em); transition: color 180ms ease;">₱</span>
 							<input type="text" id="txt-transfer-amount" name="transferAmount"
-								class="form-control bg-transparent border-0 font-weight-black mb-0 p-0 outline-none shadow-none w-100"
+								class="form-control bg-transparent border-0 font-weight-black mb-0 p-0 outline-none shadow-none w-100 font-fira-code"
 								placeholder="0.00" required autocomplete="off"
-								style="font-family: 'Outfit', sans-serif !important; font-size: 1.45rem; height: auto; background-color: transparent !important; border: 0 !important; box-shadow: none !important; letter-spacing: -0.01em;">
+								style="font-size: 1.45rem; height: auto; background-color: transparent !important; border: 0 !important; box-shadow: none !important; letter-spacing: 0.02em;">
 						</div>
 						<button type="button"
 							class="btn btn-xs btn-primary shadow-soft rounded-pill font-weight-black px-3 py-1 btn-preset-max flex-shrink-0"
-							style="font-size: 0.7rem; color: #2D4CC8 !important; background: #e6e7ee;">
+							style="font-size: 0.7rem; color: #21AC4D !important; background: #e6e7ee;">
 							MAX
 						</button>
 					</div>
@@ -224,8 +223,8 @@ if (!defined('WEB_ROOT')) {
 				<div class="row">
 					<div class="col-12 col-md-6 mb-4">
 						<label
-							class="text-xs font-weight-black text-gray-700 uppercase tracking-wider mb-2 display-block"
-							for="sel-transfer-category" style="color: #334155 !important;">
+							class="text-xs font-weight-black uppercase tracking-wider mb-2 display-block"
+							for="sel-transfer-category">
 							Category
 						</label>
 						<div class="d-flex align-items-center bg-primary shadow-inset rounded-pill px-3 py-1.5">
@@ -243,7 +242,7 @@ if (!defined('WEB_ROOT')) {
 							</div>
 							<select id="sel-transfer-category" name="transferCategory"
 								class="custom-select bg-transparent border-0 text-dark font-weight-bold p-0 shadow-none outline-none w-100"
-								style="color: #0f172a !important; height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;">
+								style="height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;">
 								<option value="">Internal Savings / Transfer</option>
 							</select>
 						</div>
@@ -251,8 +250,8 @@ if (!defined('WEB_ROOT')) {
 
 					<div class="col-12 col-md-6 mb-4">
 						<label
-							class="text-xs font-weight-black text-gray-700 uppercase tracking-wider mb-2 display-block"
-							for="txt-transfer-date" style="color: #334155 !important;">
+							class="text-xs font-weight-black uppercase tracking-wider mb-2 display-block"
+							for="txt-transfer-date">
 							Transfer Date
 						</label>
 						<div class="d-flex align-items-center bg-primary shadow-inset rounded-pill px-3 py-1.5">
@@ -261,22 +260,30 @@ if (!defined('WEB_ROOT')) {
 							</div>
 							<input type="date" id="txt-transfer-date" name="transferDate"
 								class="form-control bg-transparent border-0 text-dark font-weight-bold p-0 shadow-none outline-none w-100"
-								style="color: #0f172a !important; height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
+								style="height: 38px; background-color: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important;"
 								value="<?= date('Y-m-d'); ?>" required>
 						</div>
 					</div>
 				</div>
 
 				<!-- Submit Button -->
+				<?php if (canUser('transfer_add')): ?>
 				<button type="submit" id="btn-submit-transfer"
-					class="btn btn-block btn-primary shadow-soft border-0 text-white font-weight-black py-3 rounded-xl uppercase tracking-wider"
-					style="background: linear-gradient(135deg, #2D4CC8 0%, #1e3a8a 100%); font-size: 1rem;">
+					class="btn btn-block btn-primary shadow-soft border-0 text-white font-weight-black py-3 rounded-pill uppercase tracking-wider"
+					style="background: linear-gradient(135deg, #21AC4D 0%, #178338 100%); font-size: 1rem;">
 					<i class="fa-solid fa-arrow-right-arrow-left mr-2"></i> Confirm Transfer
 				</button>
-				<p class="text-center text-xs font-weight-bold uppercase tracking-wider mt-3 mb-0"
-					style="color: #64748b !important;">
+				<p class="text-center text-xs font-weight-bold uppercase tracking-wider text-contrast-muted mt-3 mb-0">
 					Funds will be transferred instantly between sub-accounts
 				</p>
+				<?php else: ?>
+				<button type="button" class="btn btn-block btn-secondary rounded-pill py-3 font-weight-bold text-muted shadow-none" disabled>
+					<i class="fas fa-lock mr-2"></i> Transfer Restricted
+				</button>
+				<p class="text-center text-xs font-weight-bold uppercase tracking-wider text-contrast-muted mt-3 mb-0">
+					You do not have permission to execute transfers
+				</p>
+				<?php endif; ?>
 
 			</form>
 		</div>
@@ -295,16 +302,54 @@ if (!defined('WEB_ROOT')) {
 	}
 
 	#img-swap-icon {
-		transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
 		display: inline-block;
+		will-change: transform;
 	}
 
 	#btn-swap-accounts {
-		transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease !important;
+		width: 38px;
+		height: 38px;
+		background: #e6e7ee;
+		box-shadow: 4px 4px 10px #b8b9be, -4px -4px 10px #ffffff;
+		border: none;
+		border-radius: 50%;
+		transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 200ms ease, background-color 200ms ease !important;
+		cursor: pointer;
+	}
+
+	#btn-swap-accounts:hover {
+		transform: scale(1.08) !important;
+		box-shadow: 6px 6px 14px #b8b9be, -6px -6px 14px #ffffff !important;
 	}
 
 	#btn-swap-accounts:active {
-		transform: scale(0.88) !important;
+		transform: scale(0.92) !important;
+	}
+
+	html.dark-mode #btn-swap-accounts,
+	body.dark-mode #btn-swap-accounts {
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
+		color: #e2e8f0 !important;
+	}
+
+	html.dark-mode #btn-swap-accounts:hover,
+	body.dark-mode #btn-swap-accounts:hover {
+		background: #232428 !important;
+		border-color: #21AC4D !important;
+		box-shadow: none !important;
+	}
+
+	html.dark-mode #btn-swap-accounts:active,
+	body.dark-mode #btn-swap-accounts:active {
+		background: #141416 !important;
+		box-shadow: none !important;
+	}
+
+	html.dark-mode #img-swap-icon,
+	body.dark-mode #img-swap-icon {
+		filter: brightness(0) invert(0.9) !important;
 	}
 
 	/* Dynamic Metallic Specular Light Sheen Overlay (/animate) */
@@ -355,11 +400,11 @@ if (!defined('WEB_ROOT')) {
 	@keyframes swapBtnPulse {
 		0% {
 			transform: scale(0.86);
-			box-shadow: 0 0 0 0 rgba(45, 76, 200, 0.4), 4px 4px 10px #b8b9be, -4px -4px 10px #ffffff;
+			box-shadow: 0 0 0 0 rgba(33, 172, 77, 0.4), 4px 4px 10px #b8b9be, -4px -4px 10px #ffffff;
 		}
 		50% {
 			transform: scale(1.16);
-			box-shadow: 0 0 0 12px rgba(45, 76, 200, 0), 6px 6px 14px #b8b9be, -6px -6px 14px #ffffff;
+			box-shadow: 0 0 0 12px rgba(33, 172, 77, 0), 6px 6px 14px #b8b9be, -6px -6px 14px #ffffff;
 		}
 		100% {
 			transform: scale(1);
@@ -381,10 +426,30 @@ if (!defined('WEB_ROOT')) {
 
 	/* Single Stationary Neumorphic Modal & In-Place Morph (/animate) */
 	#modal-transfer-process .modal-content {
-		background-color: #e6e7ee !important;
-		border: 1px solid rgba(255, 255, 255, 0.8) !important;
+		background-color: #e6e7ee;
+		border: 1px solid rgba(255, 255, 255, 0.8);
 		box-shadow: none !important;
 		border-radius: 1.25rem !important;
+	}
+
+	body.dark-mode #modal-transfer-process .modal-content {
+		background-color: #18191c !important;
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
+		color: #f8fafc !important;
+	}
+
+	.receipt-summary-box {
+		background: #e6e7ee;
+		border: 1px solid rgba(255, 255, 255, 0.6);
+	}
+
+	body.dark-mode .receipt-summary-box {
+		background: #141416 !important;
+		background-color: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
 	}
 
 	#modal-transfer-content-wrapper {
@@ -453,13 +518,13 @@ if (!defined('WEB_ROOT')) {
 	#btn-submit-transfer:hover {
 		transform: translateY(-2px) !important;
 		filter: brightness(1.08) !important;
-		box-shadow: 0 12px 24px -6px rgba(45, 76, 200, 0.5), 0 4px 12px rgba(45, 76, 200, 0.3) !important;
+		box-shadow: 0 12px 24px -6px rgba(33, 172, 77, 0.5), 0 4px 12px rgba(33, 172, 77, 0.3) !important;
 	}
 
 	#btn-submit-transfer:active {
 		transform: translateY(1px) scale(0.98) !important;
 		filter: brightness(0.96) !important;
-		box-shadow: 0 4px 10px -2px rgba(45, 76, 200, 0.3) !important;
+		box-shadow: 0 4px 10px -2px rgba(33, 172, 77, 0.3) !important;
 	}
 
 	#btn-cancel-transfer {
@@ -506,25 +571,12 @@ if (!defined('WEB_ROOT')) {
 	#btn-done-transfer-success:hover {
 		transform: translateY(-2px) !important;
 		filter: brightness(1.08) !important;
-		box-shadow: 0 10px 24px -4px rgba(45, 76, 200, 0.5) !important;
+		box-shadow: 0 10px 24px -4px rgba(33, 172, 77, 0.5) !important;
 	}
 
 	#btn-done-transfer-success:active {
 		transform: translateY(1px) scale(0.97) !important;
 		filter: brightness(0.96) !important;
-	}
-
-	#btn-swap-accounts {
-		transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease !important;
-	}
-
-	#btn-swap-accounts:hover {
-		transform: rotate(180deg) scale(1.08) !important;
-		box-shadow: 6px 6px 14px #b8b9be, -6px -6px 14px #ffffff !important;
-	}
-
-	#btn-swap-accounts:active {
-		transform: rotate(180deg) scale(0.92) !important;
 	}
 
 	.btn-preset-max {
@@ -572,7 +624,7 @@ if (!defined('WEB_ROOT')) {
 		font-weight: 800 !important;
 		font-size: 1.4rem !important;
 		letter-spacing: -0.01em !important;
-		color: #2D4CC8 !important;
+		color: #21AC4D !important;
 	}
 
 	#lbl-modal-amount.text-success {
@@ -620,6 +672,102 @@ if (!defined('WEB_ROOT')) {
 		font-weight: 800 !important;
 		letter-spacing: 0.03em !important;
 	}
+
+	/* Dark Mode Overrides for Transfer View */
+	body.dark-mode .shadow-inset .select2-container--default .select2-selection--single .select2-selection__rendered {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #lbl-modal-title {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #lbl-modal-subtitle {
+		color: #94a3b8 !important;
+	}
+
+	body.dark-mode .receipt-header-label {
+		color: #cbd5e1 !important;
+	}
+
+	body.dark-mode .receipt-row-label {
+		color: #94a3b8 !important;
+	}
+
+	body.dark-mode .receipt-row-value {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #txt-transfer-amount {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #lbl-peso-symbol {
+		color: #cbd5e1 !important;
+	}
+
+	body.dark-mode .btn-preset-max {
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #21AC4D !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode #btn-cancel-transfer {
+		background-color: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #94a3b8 !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode #btn-cancel-transfer:hover {
+		background-color: #18191c !important;
+		color: #f8fafc !important;
+	}
+
+	/* Dark Mode Modal Overrides for Transfer Process (/impeccable) */
+	body.dark-mode #modal-transfer-process .modal-content {
+		background-color: #18191c !important;
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #modal-transfer-process h4,
+	body.dark-mode #modal-transfer-process #lbl-modal-title {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #modal-transfer-process p,
+	body.dark-mode #modal-transfer-process #lbl-modal-subtitle {
+		color: #94a3b8 !important;
+	}
+
+	body.dark-mode #modal-transfer-process .shadow-inset {
+		background-color: #141416 !important;
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode #modal-transfer-process .receipt-header-label,
+	body.dark-mode #modal-transfer-process .receipt-row-label {
+		color: #94a3b8 !important;
+	}
+
+	body.dark-mode #modal-transfer-process .receipt-row-value {
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode #modal-transfer-process .border-bottom {
+		border-color: rgba(255, 255, 255, 0.08) !important;
+	}
+
+	body.dark-mode #modal-transfer-process #btn-proceed-transfer,
+	body.dark-mode #modal-transfer-process #btn-transfer-done {
+		box-shadow: none !important;
+	}
 </style>
 
 <!-- Single Stationary Neumorphic Transfer Modal (/animate) -->
@@ -639,8 +787,7 @@ if (!defined('WEB_ROOT')) {
 				<p class="mb-4" id="lbl-modal-subtitle">Please review your transfer details before sending.</p>
 
 				<!-- Transfer Summary Receipt Box -->
-				<div class="shadow-inset rounded-xl p-3.5 mb-4 text-left"
-					style="background: #e6e7ee; border: 1px solid rgba(255,255,255,0.6);">
+				<div class="shadow-inset rounded-xl p-3.5 mb-4 text-left receipt-summary-box">
 					<div
 						class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-gray-300/50">
 						<span class="receipt-header-label uppercase">Transfer Amount</span>
@@ -672,7 +819,7 @@ if (!defined('WEB_ROOT')) {
 							<button type="button"
 								class="btn btn-primary shadow-soft btn-pill w-100 py-2.5 text-white neu-btn-press"
 								id="btn-proceed-transfer"
-								style="background: linear-gradient(135deg, #2D4CC8 0%, #1e3a8a 100%);">
+								style="background: linear-gradient(135deg, #21AC4D 0%, #178338 100%);">
 								Confirm Send
 							</button>
 						</div>
@@ -681,7 +828,7 @@ if (!defined('WEB_ROOT')) {
 						<button type="button"
 							class="btn btn-primary shadow-soft btn-pill w-100 py-2.5 text-white neu-btn-press"
 							data-dismiss="modal" id="btn-done-transfer-success"
-							style="background: linear-gradient(135deg, #2D4CC8 0%, #1e3a8a 100%) !important; color: #ffffff !important; font-size: 0.95rem;">
+							style="background: linear-gradient(135deg, #21AC4D 0%, #178338 100%) !important; color: #ffffff !important; font-size: 0.95rem;">
 							Done
 						</button>
 					</div>

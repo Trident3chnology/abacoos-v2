@@ -354,8 +354,16 @@ function fetch_category_breakdown_data()
 		$values = [];
 
 		$colors = [
-			'#2D4CC8', '#00c853', '#dc3545', '#f59e0b', '#8b5cf6', 
-			'#06b6d4', '#ec4899', '#3b82f6', '#10b981', '#6366f1'
+			'#21AC4D', // 1: Emerald Green
+			'#2563eb', // 2: Royal Blue
+			'#f59e0b', // 3: Amber Gold
+			'#7c3aed', // 4: Deep Purple
+			'#ef4444', // 5: Crimson Red
+			'#06b6d4', // 6: Cyan Teal
+			'#ec4899', // 7: Rose Pink
+			'#f97316', // 8: Bright Orange
+			'#14b8a6', // 9: Aquamarine
+			'#6366f1'  // 10: Indigo
 		];
 
 		foreach ($rows as $idx => $r) {

@@ -48,6 +48,11 @@ function fetch_category_data()
 
 	header('Content-Type: application/json');
 
+	if (!canUser('category_view')) {
+		echo json_encode([]);
+		exit;
+	}
+
 	if (!$tenantId) {
 		echo json_encode(['error' => 'Tenant ID missing']);
 		exit;
@@ -118,6 +123,11 @@ function add_category_data()
 	include '../global-library/database.php';
 	$userId = $_SESSION['user_id'];
 	$tenantId = $_SESSION['t_id'];
+
+	if (!canUser('category_add')) {
+		header("Location: " . WEB_ROOT . "category/?promptStatus=error&promptMessage=" . urlencode("You do not have permission to add categories."));
+		exit;
+	}
 
 	$addCategoryName = trim($_POST['addCategoryName'] ?? '');
 
@@ -220,6 +230,11 @@ function edit_category_data()
 	$userId = $_SESSION['user_id'] ?? 0;
 	$tenantId = $_SESSION['t_id'] ?? 0;
 
+	if (!canUser('category_edit')) {
+		header("Location: " . WEB_ROOT . "category/?promptStatus=error&promptMessage=" . urlencode("You do not have permission to edit categories."));
+		exit;
+	}
+
 	$editCategoryName = trim($_POST['editCategoryName'] ?? '');
 	$c_id = ($_POST['c_id'] ?? '');
 
@@ -295,6 +310,11 @@ function delete_data()
 
 	if (!$c_id) {
 		echo json_encode(['status' => false, 'message' => 'Invalid ID']);
+		exit;
+	}
+
+	if (!canUser('category_delete')) {
+		echo json_encode(['status' => false, 'message' => 'Access denied. You do not have permission to delete categories.']);
 		exit;
 	}
 

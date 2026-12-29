@@ -40,7 +40,7 @@
     --gray: #93a5be;
     --gray-dark: #525480;
     --primary: #e6e7ee;
-    --secondary: #2D4CC8;
+    --secondary: #21AC4D;
     --success: #18634B;
     --info: #0056B3;
     --warning: #F0B400;
@@ -3171,8 +3171,8 @@ fieldset:disabled a.btn {
 
 .btn-secondary {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2D4CC8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
     box-shadow: inset 0 1px 0 rgba(236, 240, 243, 0.15), 0 1px 1px rgba(38, 40, 51, 0.075);
 }
 
@@ -3190,8 +3190,8 @@ fieldset:disabled a.btn {
 .btn-secondary.disabled,
 .btn-secondary:disabled {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2D4CC8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-secondary:not(:disabled):not(.disabled):active,
@@ -4298,24 +4298,24 @@ fieldset:disabled a.btn {
 }
 
 .btn-outline-secondary {
-    color: #2D4CC8;
-    border-color: #2D4CC8;
+    color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-outline-secondary:hover {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2D4CC8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-outline-secondary:focus,
 .btn-outline-secondary.focus {
-    box-shadow: 0 0 0 0.0625rem rgba(45, 76, 200, 0.5);
+    box-shadow: 0 0 0 0.0625rem rgba(33, 172, 77, 0.5);
 }
 
 .btn-outline-secondary.disabled,
 .btn-outline-secondary:disabled {
-    color: #2D4CC8;
+    color: #21AC4D;
     background-color: transparent;
 }
 
@@ -4323,14 +4323,14 @@ fieldset:disabled a.btn {
 .btn-outline-secondary:not(:disabled):not(.disabled).active,
 .show>.btn-outline-secondary.dropdown-toggle {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2D4CC8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-outline-secondary:not(:disabled):not(.disabled):active:focus,
 .btn-outline-secondary:not(:disabled):not(.disabled).active:focus,
 .show>.btn-outline-secondary.dropdown-toggle:focus {
-    box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #FFFFFF, 0 0 0 0.0625rem rgba(45, 76, 200, 0.5);
+    box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #FFFFFF, 0 0 0 0.0625rem rgba(33, 172, 77, 0.5);
 }
 
 .btn-outline-success {
@@ -7348,7 +7348,7 @@ a.badge-primary.focus {
 
 .badge-secondary {
     color: #ECF0F3;
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 a.badge-secondary:hover,
@@ -7360,7 +7360,7 @@ a.badge-secondary:focus {
 a.badge-secondary:focus,
 a.badge-secondary.focus {
     outline: 0;
-    box-shadow: 0 0 0 0 rgba(45, 76, 200, 0.5);
+    box-shadow: 0 0 0 0 rgba(33, 172, 77, 0.5);
 }
 
 .badge-success {
@@ -9908,7 +9908,7 @@ button.bg-primary:focus {
 }
 
 .bg-secondary {
-    background-color: #2D4CC8 !important;
+    background-color: #21AC4D !important;
 }
 
 a.bg-secondary:hover,
@@ -10268,7 +10268,7 @@ button.bg-slack:focus {
 }
 
 .border-secondary {
-    border-color: #2D4CC8 !important;
+    border-color: #21AC4D !important;
 }
 
 .border-success {
@@ -17179,7 +17179,7 @@ a.text-primary:focus {
 }
 
 .text-secondary {
-    color: #2D4CC8 !important;
+    color: #21AC4D !important;
 }
 
 a.text-secondary:hover,
@@ -17893,7 +17893,7 @@ a.text-slack:focus {
 }
 
 .headroom--not-top.navbar-theme-secondary {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 .headroom--not-top.navbar-theme-secondary .navbar-brand-light {
@@ -19206,7 +19206,7 @@ button.bg-gray-dark:focus {
 }
 
 .bg-gradient-secondary {
-    background: linear-gradient(87deg, #2D4CC8 0, #2145d4 100%) !important;
+    background: linear-gradient(87deg, #21AC4D 0, #2145d4 100%) !important;
 }
 
 .bg-gradient-success {
@@ -19322,7 +19322,7 @@ button.bg-gray-dark:focus {
 }
 
 .bg-gradient-secondary {
-    background: linear-gradient(87deg, #2D4CC8 0, #2145d4 100%) !important;
+    background: linear-gradient(87deg, #21AC4D 0, #2145d4 100%) !important;
 }
 
 .bg-gradient-success {
@@ -19460,7 +19460,7 @@ button.bg-gray-dark:focus {
 .overlay-secondary:before {
     position: absolute;
     content: "";
-    background: #2D4CC8;
+    background: #21AC4D;
     width: 100%;
     height: 100%;
     top: 0;
@@ -19472,7 +19472,7 @@ button.bg-gray-dark:focus {
 .overlay-soft-secondary:before {
     position: absolute;
     content: "";
-    background: #2D4CC8;
+    background: #21AC4D;
     width: 100%;
     height: 100%;
     top: 0;
@@ -20141,7 +20141,7 @@ button.section-primary:focus {
 }
 
 .section-secondary {
-    background-color: #2D4CC8 !important;
+    background-color: #21AC4D !important;
 }
 
 a.section-secondary:hover,
@@ -23534,11 +23534,11 @@ button.section-slack:focus {
 }
 
 .navbar-theme-secondary:not(.headroom) {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 .navbar-theme-secondary:not(.navbar-transparent) {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 .navbar-theme-secondary.navbar-light:not(.headroom) .navbar-nav .dropdown-item.active,
@@ -23582,7 +23582,7 @@ button.section-slack:focus {
 .navbar-theme-secondary .navbar-nav .list-group-item:hover,
 .navbar-theme-secondary .navbar-nav .list-group-item:focus {
     color: #31344b;
-    background: rgba(45, 76, 200, 0.1);
+    background: rgba(33, 172, 77, 0.1);
     box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #FFFFFF;
 }
 
@@ -26725,7 +26725,7 @@ button.section-slack:focus {
 }
 
 .index-icon-illustrations:hover {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 /**
@@ -26923,7 +26923,7 @@ button.section-slack:focus {
 
 .alert-secondary {
     background: #e6e7ee;
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .alert-success {
@@ -27175,7 +27175,7 @@ a.badge-primary:focus {
 .badge-secondary {
     box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #FFFFFF;
     background-color: transparent;
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 a.badge-secondary:hover,
@@ -27586,7 +27586,7 @@ a.badge-slack:focus {
 }
 
 .btn-outline-secondary {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .btn-inner-icon i:not(.fa) {
@@ -27753,21 +27753,21 @@ a.badge-slack:focus {
 
 .btn-secondary {
     color: #ECF0F3;
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 .btn-secondary:hover {
     color: #ECF0F3;
-    background-color: #2d4cc8;
-    border-color: #2d4cc8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
     box-shadow: inset 2px 2px 5px #b8b9be, inset -3px -3px 7px #FFFFFF;
 }
 
 .btn-secondary.disabled,
 .btn-secondary:disabled {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2D4CC8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-secondary:focus,
@@ -27779,8 +27779,8 @@ a.badge-slack:focus {
 .btn-secondary:not(:disabled):not(.disabled).active,
 .show>.btn-secondary.dropdown-toggle {
     color: #ECF0F3;
-    background-color: #2D4CC8;
-    border-color: #2d4cc8;
+    background-color: #21AC4D;
+    border-color: #21AC4D;
 }
 
 .btn-secondary:not(:disabled):not(.disabled):active:focus,
@@ -29275,11 +29275,11 @@ a.badge-slack:focus {
 }
 
 .breadcrumb-secondary .breadcrumb-item a {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .breadcrumb-secondary .breadcrumb-item::before {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .breadcrumb-secondary .breadcrumb-item.active {
@@ -29292,7 +29292,7 @@ a.badge-slack:focus {
 }
 
 .breadcrumb-secondary.breadcrumb-transparent .breadcrumb-item.active {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .breadcrumb-success {
@@ -31020,7 +31020,7 @@ textarea[resize="horizontal"] {
 }
 
 .modal-secondary .modal-content {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
     color: #ECF0F3;
 }
 
@@ -31915,11 +31915,11 @@ textarea[resize="horizontal"] {
 }
 
 .popover-secondary {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
 }
 
 .popover-secondary .popover-header {
-    background-color: #2D4CC8;
+    background-color: #21AC4D;
     color: #ECF0F3;
 }
 
@@ -31933,22 +31933,22 @@ textarea[resize="horizontal"] {
 
 .popover-secondary.bs-popover-top .arrow::after,
 .popover-secondary.bs-popover-auto[x-placement^="top"] .arrow::after {
-    border-top-color: #2D4CC8;
+    border-top-color: #21AC4D;
 }
 
 .popover-secondary.bs-popover-right .arrow::after,
 .popover-secondary.bs-popover-auto[x-placement^="right"] .arrow::after {
-    border-right-color: #2D4CC8;
+    border-right-color: #21AC4D;
 }
 
 .popover-secondary.bs-popover-bottom .arrow::after,
 .popover-secondary.bs-popover-auto[x-placement^="bottom"] .arrow::after {
-    border-bottom-color: #2D4CC8;
+    border-bottom-color: #21AC4D;
 }
 
 .popover-secondary.bs-popover-left .arrow::after,
 .popover-secondary.bs-popover-auto[x-placement^="left"] .arrow::after {
-    border-left-color: #2D4CC8;
+    border-left-color: #21AC4D;
 }
 
 .popover-success {
@@ -33182,12 +33182,12 @@ article ol {
 }
 
 article a {
-    color: #2D4CC8;
+    color: #21AC4D;
     text-decoration: underline;
 }
 
 article a:hover {
-    color: #2D4CC8;
+    color: #21AC4D;
     text-decoration: none;
 }
 
@@ -33333,7 +33333,7 @@ article a:hover {
 
 .text-secondary,
 .text-secondary:hover {
-    color: #2D4CC8 !important;
+    color: #21AC4D !important;
 }
 
 .text-secondary a:not(.btn),
@@ -33353,11 +33353,11 @@ article a:hover {
 .text-secondary .display-2,
 .text-secondary .display-3,
 .text-secondary .display-4 {
-    color: #2D4CC8;
+    color: #21AC4D;
 }
 
 .text-secondary .text-muted {
-    color: rgba(45, 76, 200, 0.7) !important;
+    color: rgba(33, 172, 77, 0.7) !important;
 }
 
 .text-success,

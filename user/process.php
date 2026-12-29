@@ -23,6 +23,10 @@ switch ($action) {
 		delete_data();
 		break;
 
+	case 'edit_user_permissions':
+		edit_user_permissions();
+		break;
+
 	default:
 		// if action is not defined or unknown
 		// move to main category page
@@ -40,12 +44,17 @@ function fetch_user_data()
 
 	header('Content-Type: application/json');
 
+	if (!canUser('user_view')) {
+		echo json_encode([]);
+		exit;
+	}
+
 	if (!$tenantId) {
 		echo json_encode(['error' => 'Tenant ID missing']);
 		exit;
 	}
 
-	$stmt = $conn->prepare("SELECT tu.tu_id, tu.t_id, u.user_id, u.first_name, u.last_name, u.email, u.is_completed
+	$stmt = $conn->prepare("SELECT tu.tu_id, tu.t_id, u.user_id, u.first_name, u.last_name, u.email, u.is_completed, u.profile_avatar
 							FROM bs_user u
 							LEFT JOIN tenant_user tu ON tu.user_id = u.user_id
 							WHERE tu.t_id = :t_id
@@ -128,6 +137,11 @@ function invite_data()
 	$userId = $_SESSION['user_id'];
 	$tenantId = $_SESSION['t_id'];
 
+	if (!canUser('user_add')) {
+		echo "<script>alert('You do not have permission to invite users.'); window.history.back();</script>";
+		exit;
+	}
+
 	$email = trim($_POST['email'] ?? '');
 
 	$stmt = $conn->prepare("SELECT 
@@ -177,7 +191,7 @@ function invite_data()
 	$inviter_name = $gin_data['first_name'];
 
 	// Check Email
-	$chk = $conn->prepare("SELECT user_id, t_id, first_name, last_name, email
+	$chk = $conn->prepare("SELECT user_id, t_id, first_name, last_name, email, is_completed
                         FROM bs_user 
                         WHERE email = :email 
                         AND is_deleted != '1'
@@ -186,22 +200,69 @@ function invite_data()
 	$user = $chk->fetch(PDO::FETCH_ASSOC);
 	$chk = null;
 
-	$firstName = $user['first_name'] ?? '';
-	$lastName = $user['last_name'] ?? '';
+	$firstName = $user ? ($user['first_name'] ?? '') : '';
+	$lastName = $user ? ($user['last_name'] ?? '') : '';
 
-	$keyName = ($user['first_name'] || $user['last_name']) ? '<br /> Name: <b>' . htmlspecialchars(($firstName ?? '') . ' ' . ($lastName ?? ''), ENT_QUOTES, 'UTF-8') . '</b>' : '';
+	$keyName = ($user && (!empty($user['first_name']) || !empty($user['last_name']))) ? '<br /> Name: <b>' . htmlspecialchars(($firstName ?? '') . ' ' . ($lastName ?? ''), ENT_QUOTES, 'UTF-8') . '</b>' : '';
+
+	// DEBUG: Log what we found
+	error_log("INVITATION DEBUG - Email: $email, User exists: " . ($user ? 'YES' : 'NO'));
+	if ($user) {
+		error_log("INVITATION DEBUG - User ID: {$user['user_id']}, is_completed: " . ($user['is_completed'] ?? 'NULL'));
+	}
 
 	if ($user) {
 		$chkUserId = $user['user_id'];
+		$isCompleted = $user['is_completed'] ?? '0';
+		
+		// User already exists - just add them to the inviter's tenant_user (they keep their own tenant)
+		// Check if already in this tenant
+		$checkTU = $conn->prepare("SELECT tu_id FROM tenant_user WHERE t_id = :t_id AND user_id = :user_id LIMIT 1");
+		$checkTU->execute([':t_id' => $tenantId, ':user_id' => $chkUserId]);
+		$existingTU = $checkTU->fetch(PDO::FETCH_ASSOC);
+		$checkTU = null;
+		
+		if ($existingTU) {
+			header("Location: " . WEB_ROOT . "user/?promptStatus=error&promptMessage=" . urlencode("This user is already invited to your workspace."));
+			exit;
+		}
 
-		// Insert Tenant User Data
+		// Insert Tenant User Data (cross-tenant access for card sharing)
 		$itud = $conn->prepare("INSERT INTO tenant_user (t_id, user_id)
 												VALUES (:t_id, :user_id)");
 		$itud->bindParam(':t_id', $tenantId, PDO::PARAM_INT);
 		$itud->bindParam(':user_id', $chkUserId, PDO::PARAM_INT);
 		$itud->execute();
 
-		$invitationUrl = "http://127.0.0.1/abacoos-v2/";
+		$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+		$host = $_SERVER['HTTP_HOST'] ?? '127.0.0.1';
+		
+		// If user exists but hasn't completed registration, send them to register page with their uid
+		if ($isCompleted == '0') {
+			// Get the user's uid
+			$getu = $conn->prepare("SELECT uid FROM bs_user WHERE user_id = :user_id AND is_deleted != '1' LIMIT 1");
+			$getu->execute([':user_id' => $chkUserId]);
+			$getu_data = $getu->fetch(PDO::FETCH_ASSOC);
+			$getu = null;
+			
+			$existingUid = $getu_data['uid'] ?? '';
+			
+			// If uid doesn't exist, create one
+			if (empty($existingUid)) {
+				$existingUid = md5($chkUserId);
+				$updateUid = $conn->prepare("UPDATE bs_user SET uid = :uid WHERE user_id = :user_id");
+				$updateUid->bindParam(':uid', $existingUid, PDO::PARAM_STR);
+				$updateUid->bindParam(':user_id', $chkUserId, PDO::PARAM_INT);
+				$updateUid->execute();
+			}
+			
+			$invitationUrl = $scheme . '://' . $host . WEB_ROOT . 'register?uid=' . $existingUid;
+			error_log("INVITATION DEBUG - Existing user NOT completed, URL: $invitationUrl");
+		} else {
+			// User already has an account, send them to homepage
+			$invitationUrl = $scheme . '://' . $host . WEB_ROOT;
+			error_log("INVITATION DEBUG - Existing user COMPLETED, URL: $invitationUrl");
+		}
 	} else {
 		// Insert User Data
 		$iud = $conn->prepare("INSERT INTO bs_user (t_id, email, date_added, added_by, is_deleted)
@@ -230,7 +291,10 @@ function invite_data()
 		$sql->bindParam(':user_id', $user_id, PDO::PARAM_INT);
 		$sql->execute();
 
-		$invitationUrl = "http://127.0.0.1/abacoos-v2/register?uid=" . $uid;
+		$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+		$host = $_SERVER['HTTP_HOST'] ?? '127.0.0.1';
+		$invitationUrl = $scheme . '://' . $host . WEB_ROOT . 'register?uid=' . $uid;
+		error_log("INVITATION DEBUG - NEW user created, URL: $invitationUrl");
 	}
 
 	$keyword = 'Email: <b>' . htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') . '</b> ' . $keyName;
@@ -265,6 +329,11 @@ function delete_data()
 
 	if (!$tu_id) {
 		echo json_encode(['status' => false, 'message' => 'Invalid ID']);
+		exit;
+	}
+
+	if (!canUser('user_delete')) {
+		echo json_encode(['status' => false, 'message' => 'Access denied. You do not have permission to delete users.']);
 		exit;
 	}
 
@@ -328,6 +397,158 @@ function delete_data()
 		]);
 	}
 
+	exit;
+}
+
+/*
+	Edit User Profile & Access Permissions
+*/
+function edit_user_permissions()
+{
+	include '../global-library/database.php';
+	header('Content-Type: application/json');
+
+	$currentUserId = $_SESSION['user_id'] ?? 0;
+	$tenantId = $_SESSION['t_id'] ?? 0;
+	$isOwner = !empty($_SESSION['is_tenant_owner']) && $_SESSION['is_tenant_owner'] == 1;
+
+	if (!$currentUserId || !$tenantId || (!canUser('user_edit') && !$isOwner)) {
+		echo json_encode(['status' => false, 'message' => 'Unauthorized access. You do not have permission to edit user permissions.']);
+		exit;
+	}
+
+	$targetUserId = (int)($_POST['user_id'] ?? 0);
+	$tuId = (int)($_POST['tu_id'] ?? 0);
+
+	if (!$targetUserId) {
+		echo json_encode(['status' => false, 'message' => 'Invalid user ID.']);
+		exit;
+	}
+
+	// Verify target user belongs to this tenant
+	$stmtCheck = $conn->prepare("SELECT tu.tu_id, u.email, u.first_name, u.last_name, u.username FROM tenant_user tu JOIN bs_user u ON u.user_id = tu.user_id WHERE tu.user_id = :user_id AND tu.t_id = :t_id LIMIT 1");
+	$stmtCheck->execute([':user_id' => $targetUserId, ':t_id' => $tenantId]);
+	$targetData = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+
+	if (!$targetData) {
+		echo json_encode(['status' => false, 'message' => 'User not found in this workspace.']);
+		exit;
+	}
+
+	try {
+		$conn->beginTransaction();
+
+		// 1. Update bs_user profile only if profile fields were submitted
+		if (isset($_POST['first_name']) || isset($_POST['username']) || !empty($_POST['password'])) {
+			$firstName = trim($_POST['first_name'] ?? '');
+			$lastName = trim($_POST['last_name'] ?? '');
+			$username = trim($_POST['username'] ?? '');
+			$password = trim($_POST['password'] ?? '');
+
+			if (!empty($password)) {
+				$hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+				$stmtUser = $conn->prepare("UPDATE bs_user SET first_name = :first_name, last_name = :last_name, username = :username, password = :password, date_modified = :now, modified_by = :mod_by WHERE user_id = :user_id");
+				$stmtUser->execute([
+					':first_name' => $firstName ?: ($targetData['first_name'] ?? ''),
+					':last_name' => $lastName ?: ($targetData['last_name'] ?? ''),
+					':username' => $username ?: ($targetData['username'] ?? ''),
+					':password' => $hashedPassword,
+					':now' => date('Y-m-d H:i:s'),
+					':mod_by' => $currentUserId,
+					':user_id' => $targetUserId
+				]);
+			} else if (!empty($firstName) || !empty($username)) {
+				$stmtUser = $conn->prepare("UPDATE bs_user SET first_name = :first_name, last_name = :last_name, username = :username, date_modified = :now, modified_by = :mod_by WHERE user_id = :user_id");
+				$stmtUser->execute([
+					':first_name' => $firstName ?: ($targetData['first_name'] ?? ''),
+					':last_name' => $lastName ?: ($targetData['last_name'] ?? ''),
+					':username' => $username ?: ($targetData['username'] ?? ''),
+					':now' => date('Y-m-d H:i:s'),
+					':mod_by' => $currentUserId,
+					':user_id' => $targetUserId
+				]);
+			}
+		}
+
+		// 2. Update Account Access
+		$stmtAcc = $conn->prepare("SELECT a_id FROM account WHERE t_id = :t_id AND is_deleted != '1'");
+		$stmtAcc->execute([':t_id' => $tenantId]);
+		$allTenantAccounts = $stmtAcc->fetchAll(PDO::FETCH_COLUMN);
+
+		$allowedAccounts = isset($_POST['accounts']) && is_array($_POST['accounts']) ? array_map('intval', $_POST['accounts']) : [];
+
+		foreach ($allTenantAccounts as $aId) {
+			$hasAccess = in_array((int)$aId, $allowedAccounts, true) ? 1 : 0;
+			$stmtUpsertAcc = $conn->prepare("INSERT INTO account_access (t_id, a_id, user_id, has_access) 
+											 VALUES (:t_id, :a_id, :user_id, :has_access)
+											 ON DUPLICATE KEY UPDATE has_access = :has_access2, updated_at = NOW()");
+			$stmtUpsertAcc->execute([
+				':t_id' => $tenantId,
+				':a_id' => $aId,
+				':user_id' => $targetUserId,
+				':has_access' => $hasAccess,
+				':has_access2' => $hasAccess
+			]);
+		}
+
+		// 3. Update Permissions
+		$postedPerms = isset($_POST['permissions']) && is_array($_POST['permissions']) ? $_POST['permissions'] : [];
+		$cleanPerms = [];
+
+		$configurableKeys = [
+			'transaction_view',
+			'transaction_add',
+			'transaction_edit',
+			'transaction_delete',
+			'transfer_view',
+			'transfer_add',
+			'transfer_delete',
+		];
+
+		foreach (DEFAULT_PERMISSIONS as $permKey => $defaultVal) {
+			if (in_array($permKey, $configurableKeys, true)) {
+				$cleanPerms[$permKey] = (isset($postedPerms[$permKey]) && (int)$postedPerms[$permKey] === 1) ? 1 : 0;
+			} else {
+				$cleanPerms[$permKey] = $defaultVal;
+			}
+		}
+
+		$jsonPerms = json_encode($cleanPerms);
+
+		$stmtPerm = $conn->prepare("INSERT INTO user_permissions (t_id, user_id, permissions)
+									VALUES (:t_id, :user_id, :permissions)
+									ON DUPLICATE KEY UPDATE permissions = :permissions2, updated_at = NOW()");
+		$stmtPerm->execute([
+			':t_id' => $tenantId,
+			':user_id' => $targetUserId,
+			':permissions' => $jsonPerms,
+			':permissions2' => $jsonPerms
+		]);
+
+		// 4. Log to activity_log
+		$logDesc = "Updated profile and access permissions for user: " . htmlspecialchars($targetData['email'], ENT_QUOTES, 'UTF-8');
+		$stmtLog = $conn->prepare("INSERT INTO activity_log (t_id, module, action, description, action_by, log_action_date)
+								   VALUES (:t_id, 'User', 'Update Permissions', :description, :action_by, :now)");
+		$stmtLog->execute([
+			':t_id' => $tenantId,
+			':description' => $logDesc,
+			':action_by' => $currentUserId,
+			':now' => date('Y-m-d H:i:s')
+		]);
+
+		$conn->commit();
+
+		echo json_encode([
+			'status' => true,
+			'message' => 'User profile and permissions updated successfully.'
+		]);
+	} catch (Exception $e) {
+		$conn->rollBack();
+		echo json_encode([
+			'status' => false,
+			'message' => 'Failed to save changes: ' . $e->getMessage()
+		]);
+	}
 	exit;
 }
 

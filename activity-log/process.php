@@ -28,17 +28,32 @@ function fetch_activity_logs_data()
 
 	header('Content-Type: application/json');
 
+	if (!canUser('activity_log_view', $userId, $tenantId)) {
+		echo json_encode([]);
+		exit;
+	}
+
 	if (!$tenantId) {
 		echo json_encode(['error' => 'Tenant ID missing']);
 		exit;
 	}
 
+	$whereSql = "WHERE al.t_id = :t_id";
+	$params = [':t_id' => $tenantId];
+
+	if (isOnlyMeMode($userId, $tenantId)) {
+		$whereSql .= " AND al.action_by = :user_id";
+		$params[':user_id'] = $userId;
+	}
+
 	$stmt = $conn->prepare("SELECT al.*, u.first_name, u.last_name
 							FROM activity_log al
 							LEFT JOIN bs_user u ON al.action_by = u.user_id
-							WHERE al.t_id = :t_id
+							$whereSql
 							ORDER BY al.log_action_date DESC");
-	$stmt->bindValue(':t_id', $tenantId, PDO::PARAM_INT);
+	foreach ($params as $k => $v) {
+		$stmt->bindValue($k, $v, PDO::PARAM_INT);
+	}
 	$stmt->execute();
 	$logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	$stmt = null;

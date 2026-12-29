@@ -36,7 +36,7 @@ CREATE TABLE `account` (
   `date_deleted` varchar(20) DEFAULT NULL,
   `deleted_by` int(11) NOT NULL DEFAULT 0,
   `is_deleted` int(1) NOT NULL DEFAULT 0,
-  `card_theme` varchar(50) DEFAULT 'default'
+  `card_theme` varchar(255) DEFAULT 'default'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -450,6 +450,23 @@ ALTER TABLE `transaction`
 --
 ALTER TABLE `transaction_img`
   MODIFY `ti_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+--
+-- Table structure for table `account_access`
+--
+
+CREATE TABLE `account_access` (
+  `acc_id` int(11) NOT NULL AUTO_INCREMENT,
+  `t_id` int(11) NOT NULL DEFAULT 0,
+  `a_id` int(11) NOT NULL DEFAULT 0,
+  `user_id` int(11) NOT NULL DEFAULT 0,
+  `has_access` tinyint(1) NOT NULL DEFAULT 1,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`acc_id`),
+  UNIQUE KEY `uq_account_user` (`a_id`, `user_id`),
+  KEY `idx_t_id` (`t_id`),
+  KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,13 +1,65 @@
+
+
 RewriteEngine On
 
-# Remove .php extension for all PHP files
+# ------------------------------------------------------------------------------
+# 1. Force HTTPS (Crucial for online production)
+# ------------------------------------------------------------------------------
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# ------------------------------------------------------------------------------
+# 2. Block Hidden Files, Git Repositories, Environment, Backups & SQL dumps
+# ------------------------------------------------------------------------------
+# Block any request targeting .git, .env, .sql, .log, .md, backups, or configs
+<FilesMatch "(^\..*|\.(env|sql|log|bak|config|dist|fla|inc|ini|psd|sh|swp|tar|gz|zip|md)|composer\.(json|lock)|package(-lock)?\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Block direct access to internal documentation or sensitive folders
+RedirectMatch 403 ^/(Zero-second brain|\.git|\.agent|\.agents|\.codex|logs|database)/
+
+# ------------------------------------------------------------------------------
+# 3. Security HTTP Response Headers
+# ------------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Prevent clickjacking attacks (iframe framing)
+    Header always set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME-sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Enable Cross-site scripting (XSS) filter
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Control Referrer information leakage
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Enforce HTTPS via HSTS (1 year) when deployed on live domain
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+</IfModule>
+
+# ------------------------------------------------------------------------------
+# 4. Disable Directory Browsing / Indexing (Stops directory tree leaking)
+# ------------------------------------------------------------------------------
+Options -Indexes -MultiViews
+
+# ------------------------------------------------------------------------------
+# 5. Clean URLs: Strip .php from address bar & internal routing
+# ------------------------------------------------------------------------------
+# Redirect direct *.php requests to clean extensionless URLs (exclude POST requests to protect API/form submissions)
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,QSA]
+
+# Internally rewrite clean URLs to the corresponding .php file
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.php -f
-RewriteRule ^(.+)$ $1.php [L,QSA]
-
-# Prevent access to .env files
-<Files .env>
-    Order allow,deny
-    Deny from all
-</Files>
+RewriteRule ^(.+?)/?$ $1.php [L,QSA]

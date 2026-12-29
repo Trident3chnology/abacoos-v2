@@ -76,10 +76,10 @@ if (!defined('WEB_ROOT')) {
 	}
 
 	.neu-filter-pill.active {
-		background: #2D4CC8 !important;
+		background: #21AC4D !important;
 		color: #ffffff !important;
-		box-shadow: 2px 2px 6px rgba(45, 76, 200, 0.35), -1px -1px 2px rgba(255, 255, 255, 0.3) !important;
-		border-color: #2D4CC8 !important;
+		box-shadow: 2px 2px 6px rgba(33, 172, 77, 0.35), -1px -1px 2px rgba(255, 255, 255, 0.3) !important;
+		border-color: #21AC4D !important;
 	}
 
 	.neu-input-inset {
@@ -109,8 +109,8 @@ if (!defined('WEB_ROOT')) {
 
 	.neu-input-inset:focus {
 		outline: none !important;
-		border-color: #2D4CC8 !important;
-		box-shadow: inset 2px 2px 4px #b8b9be, inset -2px -2px 4px #ffffff, 0 0 0 3px rgba(45, 76, 200, 0.2) !important;
+		border-color: #21AC4D !important;
+		box-shadow: inset 2px 2px 4px #b8b9be, inset -2px -2px 4px #ffffff, 0 0 0 3px rgba(33, 172, 77, 0.2) !important;
 	}
 
 	.neu-filter-select-wrapper {
@@ -136,7 +136,7 @@ if (!defined('WEB_ROOT')) {
 	}
 
 	.neu-filter-select-wrapper:focus-within .neu-select-icon {
-		color: #2D4CC8;
+		color: #21AC4D;
 	}
 
 	.neu-action-btn {
@@ -170,7 +170,7 @@ if (!defined('WEB_ROOT')) {
 	}
 
 	.btn-print-premium {
-		background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+		background: linear-gradient(135deg, #21AC4D 0%, #178338 100%) !important;
 		color: #ffffff !important;
 		font-weight: 700 !important;
 		font-size: 0.86rem !important;
@@ -195,8 +195,8 @@ if (!defined('WEB_ROOT')) {
 
 	@media (hover: hover) and (pointer: fine) {
 		.btn-print-premium:hover {
-			background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
-			box-shadow: 4px 4px 12px #b0b1b6, -4px -4px 12px #ffffff, 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+			background: linear-gradient(135deg, #28c962 0%, #21AC4D 100%) !important;
+			box-shadow: 4px 4px 12px #b0b1b6, -4px -4px 12px #ffffff, 0 6px 18px rgba(33, 172, 77, 0.45) !important;
 			transform: translateY(-2px) !important;
 			color: #ffffff !important;
 		}
@@ -209,6 +209,25 @@ if (!defined('WEB_ROOT')) {
 	.btn-print-premium:active {
 		transform: scale(0.97) translateY(1px) !important;
 		box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.3) !important;
+	}
+
+	body.dark-mode .btn-print-premium,
+	body.dark-mode #btn-print-report {
+		box-shadow: none !important;
+		border: 1px solid rgba(255, 255, 255, 0.2) !important;
+	}
+
+	body.dark-mode .btn-print-premium:hover,
+	body.dark-mode #btn-print-report:hover {
+		box-shadow: none !important;
+		border-color: rgba(255, 255, 255, 0.4) !important;
+		transform: translateY(-2px) !important;
+	}
+
+	body.dark-mode .btn-print-premium:active,
+	body.dark-mode #btn-print-report:active {
+		box-shadow: none !important;
+		transform: scale(0.97) !important;
 	}
 
 	.neu-btn-circle {
@@ -238,7 +257,7 @@ if (!defined('WEB_ROOT')) {
 	@media (hover: hover) and (pointer: fine) {
 		.neu-btn-circle:hover {
 			transform: translateY(-1px) scale(1.05) !important;
-			color: #2D4CC8 !important;
+			color: #21AC4D !important;
 			box-shadow: 4px 4px 10px #b0b1b6, -4px -4px 10px #ffffff !important;
 		}
 	}
@@ -270,9 +289,9 @@ if (!defined('WEB_ROOT')) {
 		gap: 6px;
 		font-size: 0.76rem;
 		font-weight: 700;
-		color: #1d4ed8 !important;
-		background: rgba(37, 99, 235, 0.08);
-		border: 1px solid rgba(37, 99, 235, 0.25);
+		color: #21AC4D !important;
+		background: rgba(33, 172, 77, 0.08);
+		border: 1px solid rgba(33, 172, 77, 0.25);
 		box-shadow: 1px 1px 3px rgba(37, 99, 235, 0.05);
 		border-radius: 6px;
 		padding: 0.28rem 0.65rem;
@@ -282,8 +301,41 @@ if (!defined('WEB_ROOT')) {
 	}
 
 	.neu-badge-verified i {
-		color: #2563eb !important;
+		color: #21AC4D !important;
 		font-size: 0.8rem;
+	}
+
+	body.dark-mode .neu-btn-circle {
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #94a3b8 !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-btn-circle:hover {
+		background: #18191c !important;
+		border-color: #21AC4D !important;
+		color: #21AC4D !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-btn-circle:active {
+		box-shadow: none !important;
+		transform: scale(0.94) !important;
+	}
+
+	body.dark-mode .neu-badge-tag {
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #cbd5e1 !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-badge-verified {
+		background: rgba(37, 99, 235, 0.15) !important;
+		border: 1px solid rgba(59, 130, 246, 0.35) !important;
+		box-shadow: none !important;
+		color: #60a5fa !important;
 	}
 
 	.neu-account-card {
@@ -294,10 +346,22 @@ if (!defined('WEB_ROOT')) {
 		transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 	}
 
+	body.dark-mode .neu-account-card {
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
+		color: #e2e8f0 !important;
+	}
+
 	@media (hover: hover) and (pointer: fine) {
 		.neu-account-card:hover {
 			transform: translateY(-3px);
 			box-shadow: 8px 8px 16px #b0b1b6, -8px -8px 16px #ffffff;
+		}
+
+		body.dark-mode .neu-account-card:hover {
+			box-shadow: none !important;
+			border-color: rgba(255, 255, 255, 0.14) !important;
 		}
 	}
 
@@ -309,12 +373,32 @@ if (!defined('WEB_ROOT')) {
 		height: 9px;
 	}
 
+	body.dark-mode .neu-progress-bar-bg {
+		background: #141416 !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-account-card .neu-card-divider,
+	body.dark-mode .neu-account-card .border-bottom,
+	body.dark-mode .neu-account-card .border-top {
+		border-color: rgba(255, 255, 255, 0.08) !important;
+	}
+
+	body.dark-mode .neu-account-card div[style*="width: 1px"],
+	body.dark-mode .neu-account-card .neu-flow-divider {
+		background-color: #232428 !important;
+	}
+
 	.neu-table-row {
 		transition: background-color 150ms var(--ease-out);
 	}
 
 	.neu-table-row:hover {
 		background-color: rgba(223, 224, 233, 0.7);
+	}
+
+	body.dark-mode .neu-table-row:hover {
+		background-color: rgba(255, 255, 255, 0.04) !important;
 	}
 
 	/* =========================================================
@@ -338,6 +422,17 @@ if (!defined('WEB_ROOT')) {
 		vertical-align: middle;
 	}
 
+	body.dark-mode .neu-skeleton {
+		background: linear-gradient(
+			90deg,
+			#1e293b 0%,
+			#334155 50%,
+			#1e293b 100%
+		) !important;
+		background-size: 200% 100%;
+		animation: neuSkeletonShimmer 1.5s infinite linear;
+	}
+
 	.neu-skeleton-circle {
 		border-radius: 50% !important;
 	}
@@ -348,6 +443,12 @@ if (!defined('WEB_ROOT')) {
 		border-radius: 1.35rem;
 		border: 1px solid rgba(255, 255, 255, 0.85);
 		padding: 1.5rem;
+	}
+
+	body.dark-mode .neu-skeleton-card {
+		background: #18191c !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		box-shadow: none !important;
 	}
 
 	@keyframes neuSkeletonShimmer {
@@ -424,9 +525,17 @@ if (!defined('WEB_ROOT')) {
 		font-weight: 800 !important;
 	}
 
+	body.dark-mode .text-contrast-title {
+		color: #f8fafc !important;
+	}
+
 	.text-contrast-body {
 		color: #334155 !important;
 		font-weight: 500 !important;
+	}
+
+	body.dark-mode .text-contrast-body {
+		color: #cbd5e1 !important;
 	}
 
 	.text-contrast-muted {
@@ -434,10 +543,61 @@ if (!defined('WEB_ROOT')) {
 		font-weight: 600 !important;
 	}
 
+	body.dark-mode .text-contrast-muted {
+		color: #94a3b8 !important;
+	}
+
 	.text-contrast-label {
 		color: #1e293b !important;
 		font-weight: 700 !important;
 		letter-spacing: 0.05em;
+	}
+
+	body.dark-mode .text-contrast-label {
+		color: #cbd5e1 !important;
+	}
+
+	body.dark-mode .neu-filter-pill {
+		color: #cbd5e1 !important;
+	}
+
+	body.dark-mode .neu-filter-pill:hover {
+		color: #f8fafc !important;
+		background: rgba(255, 255, 255, 0.08) !important;
+	}
+
+	body.dark-mode .neu-input-inset {
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #f8fafc !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-input-inset option {
+		background: #18191c !important;
+		color: #f8fafc !important;
+	}
+
+	body.dark-mode .neu-action-btn,
+	body.dark-mode .neu-btn-circle {
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #f8fafc !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-action-btn:hover,
+	body.dark-mode .neu-btn-circle:hover {
+		background: #18191c !important;
+		color: #21AC4D !important;
+		box-shadow: none !important;
+	}
+
+	body.dark-mode .neu-badge-tag {
+		background: #141416 !important;
+		border: 1px solid rgba(255, 255, 255, 0.08) !important;
+		color: #cbd5e1 !important;
+		box-shadow: none !important;
 	}
 
 	/* =========================================================
@@ -760,7 +920,7 @@ if (!defined('WEB_ROOT')) {
 								<span class="text-xs font-weight-bold text-contrast-label text-uppercase d-flex align-items-center">
 									<i class="far fa-calendar-alt text-primary mr-1.5" style="font-size: 0.85rem;"></i> Range:
 								</span>
-								<span class="neu-badge-tag" id="report-period-badge-mobile" style="color: #1d4ed8 !important; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); font-size: 0.72rem;">This Month</span>
+								<span class="neu-badge-tag" id="report-period-badge-mobile" style="color: #21AC4D !important; background: rgba(33, 172, 77, 0.08); border: 1px solid rgba(33, 172, 77, 0.2); font-size: 0.72rem;">This Month</span>
 							</div>
 							<span class="text-xs font-weight-bold text-contrast-label mr-1 text-uppercase d-none d-xl-inline-flex align-items-center">
 								<i class="far fa-calendar-alt text-primary mr-1.5" style="font-size: 0.85rem;"></i> Range:
@@ -784,7 +944,7 @@ if (!defined('WEB_ROOT')) {
 								<span class="mx-2 font-weight-bold neu-date-separator" style="color: #64748b; font-size: 0.82rem;">to</span>
 								<input type="date" id="filter-end-date" class="neu-input-inset" title="End Date" style="width: 140px; font-size: 0.82rem;">
 							</div>
-							<span class="neu-badge-tag ml-1 d-none d-xl-inline-flex" id="report-period-label" style="color: #1d4ed8 !important; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2);">This Month</span>
+							<span class="neu-badge-tag ml-1 d-none d-xl-inline-flex" id="report-period-label" style="color: #21AC4D !important; background: rgba(33, 172, 77, 0.08); border: 1px solid rgba(33, 172, 77, 0.2);">This Month</span>
 						</div>
 
 					</div>
@@ -852,7 +1012,7 @@ if (!defined('WEB_ROOT')) {
 							<h3 class="font-weight-bold mb-1" id="kpi-total-inflow" style="font-size: 1.75rem; color: #047857; font-weight: 800;">
 								<span class="neu-skeleton" style="width: 140px; height: 1.75rem;">&nbsp;</span>
 							</h3>
-							<div class="text-xs" style="color: #334155; font-weight: 600;">
+							<div class="text-xs text-contrast-body font-weight-bold">
 								<span class="text-success font-weight-bold mr-1"><i class="fas fa-check-circle"></i> Inflow</span> credited to accounts
 							</div>
 						</div>
@@ -870,7 +1030,7 @@ if (!defined('WEB_ROOT')) {
 							<h3 class="font-weight-bold mb-1" id="kpi-total-outflow" style="font-size: 1.75rem; color: #b91c1c; font-weight: 800;">
 								<span class="neu-skeleton" style="width: 140px; height: 1.75rem;">&nbsp;</span>
 							</h3>
-							<div class="text-xs" style="color: #334155; font-weight: 600;">
+							<div class="text-xs text-contrast-body font-weight-bold">
 								<span class="text-danger font-weight-bold mr-1"><i class="fas fa-arrow-circle-up"></i> Outflow</span> spent / withdrawn
 							</div>
 						</div>
@@ -880,16 +1040,16 @@ if (!defined('WEB_ROOT')) {
 					<div class="col-12 col-md-4">
 						<div class="neu-raised-card p-4 h-100 position-relative overflow-hidden">
 							<div class="d-flex align-items-center justify-content-between mb-2">
-								<span class="text-xs font-weight-bold text-uppercase tracking-wider" style="color: #1e3a8a; font-size: 0.78rem;">Net Cashflow</span>
-								<div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: rgba(45, 76, 200, 0.16); color: #1d4ed8;">
+								<span class="text-xs font-weight-bold text-uppercase tracking-wider" style="color: #178338; font-size: 0.78rem;">Net Cashflow</span>
+								<div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 36px; height: 36px; background: rgba(33, 172, 77, 0.16); color: #21AC4D;">
 									<i class="fas fa-balance-scale" style="font-size: 0.95rem;"></i>
 								</div>
 							</div>
-							<h3 class="font-weight-bold mb-1" id="kpi-net-cashflow" style="font-size: 1.75rem; color: #1d4ed8; font-weight: 800;">
+							<h3 class="font-weight-bold mb-1" id="kpi-net-cashflow" style="font-size: 1.75rem; color: #21AC4D; font-weight: 800;">
 								<span class="neu-skeleton" style="width: 140px; height: 1.75rem;">&nbsp;</span>
 							</h3>
-							<div class="text-xs" style="color: #334155; font-weight: 600;" id="kpi-savings-rate-label">
-								<span class="font-weight-bold text-primary mr-1" id="kpi-savings-rate"><span class="neu-skeleton" style="width: 45px; height: 1rem;">&nbsp;</span></span> net retention rate
+							<div class="text-xs text-contrast-body font-weight-bold" id="kpi-savings-rate-label">
+								<span class="font-weight-bold mr-1" id="kpi-savings-rate" style="color: #178338;"><span class="neu-skeleton" style="width: 45px; height: 1rem;">&nbsp;</span></span> net retention rate
 							</div>
 						</div>
 					</div>
@@ -904,8 +1064,8 @@ if (!defined('WEB_ROOT')) {
 							</h4>
 							<p class="text-contrast-body mb-0" style="font-size: 0.88rem;">Audited cash movement, credits, debits, and balance contribution per account</p>
 						</div>
-						<div class="font-weight-bold" style="font-size: 0.88rem; color: #1e293b;">
-							Total Volume: <span class="font-weight-black text-primary" id="total-volume-indicator">₱0.00</span>
+						<div class="font-weight-bold text-contrast-body" style="font-size: 0.88rem;">
+							Total Volume: <span class="font-weight-black text-contrast-title" id="total-volume-indicator">₱0.00</span>
 						</div>
 					</div>
 
@@ -1115,9 +1275,9 @@ if (!defined('WEB_ROOT')) {
 							<div class="row flex-grow-1">
 								<div class="col-12 col-md-6 mb-3">
 									<div class="neu-pressed-container p-3 h-100 d-flex flex-column justify-content-between">
-										<div class="text-xs font-weight-bold text-uppercase mb-2" style="color: #1e3a8a; letter-spacing: 0.05em;">Net Cash Retention</div>
-										<h4 class="font-weight-bold text-primary mb-1" id="insight-retention-rate" style="font-size: 1.5rem; font-weight: 800;">0%</h4>
-										<p class="text-xs mb-0" style="color: #334155; font-weight: 500;">Proportion of gross inflow retained after all outflows.</p>
+										<div class="text-xs font-weight-bold text-uppercase mb-2" style="color: #178338; letter-spacing: 0.05em;">Net Cash Retention</div>
+										<h4 class="font-weight-black mb-1" id="insight-retention-rate" style="font-size: 1.6rem; font-weight: 800; color: #178338;">0%</h4>
+										<p class="text-xs mb-0 text-contrast-body" style="font-weight: 500;">Proportion of gross inflow retained after all outflows.</p>
 									</div>
 								</div>
 
@@ -1125,23 +1285,23 @@ if (!defined('WEB_ROOT')) {
 									<div class="neu-pressed-container p-3 h-100 d-flex flex-column justify-content-between">
 										<div class="text-xs font-weight-bold text-uppercase mb-2" style="color: #991b1b; letter-spacing: 0.05em;">Average Outflow Velocity</div>
 										<h4 class="font-weight-bold text-danger mb-1" id="insight-avg-outflow" style="font-size: 1.5rem; font-weight: 800;">₱0.00</h4>
-										<p class="text-xs mb-0" style="color: #334155; font-weight: 500;">Average size of expenses registered across all accounts.</p>
+										<p class="text-xs mb-0 text-contrast-body" style="font-weight: 500;">Average size of expenses registered across all accounts.</p>
 									</div>
 								</div>
 
 								<div class="col-12 col-md-6 mb-3 mb-md-0">
 									<div class="neu-pressed-container p-3 h-100 d-flex flex-column justify-content-between">
-										<div class="text-xs font-weight-bold text-uppercase mb-2" style="color: #0f172a; letter-spacing: 0.05em;">Top Active Account</div>
-										<h4 class="font-weight-black mb-1" id="insight-top-account" style="font-size: 1.25rem; color: #0f172a;">None</h4>
-										<p class="text-xs mb-0" style="color: #334155; font-weight: 500;">Highest transaction volume account in this reporting period.</p>
+										<div class="text-xs font-weight-bold text-uppercase mb-2 text-contrast-title" style="letter-spacing: 0.05em;">Top Active Account</div>
+										<h4 class="font-weight-black mb-1 text-contrast-title" id="insight-top-account" style="font-size: 1.25rem;">None</h4>
+										<p class="text-xs mb-0 text-contrast-body" style="font-weight: 500;">Highest transaction volume account in this reporting period.</p>
 									</div>
 								</div>
 
 								<div class="col-12 col-md-6">
 									<div class="neu-pressed-container p-3 h-100 d-flex flex-column justify-content-between">
-										<div class="text-xs font-weight-bold text-uppercase mb-2" style="color: #0f172a; letter-spacing: 0.05em;">Dominant Spending Category</div>
-										<h4 class="font-weight-black mb-1" id="insight-top-category" style="font-size: 1.25rem; color: #0f172a;">None</h4>
-										<p class="text-xs mb-0" style="color: #334155; font-weight: 500;">Single largest expense destination in this reporting period.</p>
+										<div class="text-xs font-weight-bold text-uppercase mb-2 text-contrast-title" style="letter-spacing: 0.05em;">Dominant Spending Category</div>
+										<h4 class="font-weight-black mb-1 text-contrast-title" id="insight-top-category" style="font-size: 1.25rem;">None</h4>
+										<p class="text-xs mb-0 text-contrast-body" style="font-weight: 500;">Single largest expense destination in this reporting period.</p>
 									</div>
 								</div>
 							</div>
@@ -1172,7 +1332,7 @@ if (!defined('WEB_ROOT')) {
 					<div class="table-responsive">
 						<table class="table table-borderless align-items-center mb-0" id="audit-ledger-table">
 							<thead>
-								<tr class="text-uppercase border-bottom" style="border-color: #cbd5e1 !important; color: #0f172a; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;">
+								<tr class="text-uppercase border-bottom text-contrast-title" style="border-color: #cbd5e1 !important; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em;">
 									<th class="py-3 px-3">Date</th>
 									<th class="py-3 px-3">Description</th>
 									<th class="py-3 px-3">Category</th>
@@ -1255,13 +1415,8 @@ if (!defined('WEB_ROOT')) {
 
 					<!-- Table Footer / Count -->
 					<div class="d-flex align-items-center justify-content-between mt-3 pt-3 border-top" style="border-color: #cbd5e1 !important; font-size: 0.85rem;">
-						<div style="color: #1e293b; font-weight: 600;">
-							Showing <span id="audit-table-count" class="font-weight-black text-primary">0</span> transaction records
-						</div>
-						<div class="text-right d-print-none">
-							<a href="<?= WEB_ROOT; ?>transaction" class="font-weight-black text-primary hover:underline">
-								Open Full Transactions Page <i class="fas fa-arrow-right ml-1"></i>
-							</a>
+						<div class="text-contrast-body" style="font-weight: 600;">
+							Showing <span id="audit-table-count" class="font-weight-black text-contrast-title">0</span> transaction records
 						</div>
 					</div>
 				</div>
@@ -1277,4 +1432,15 @@ if (!defined('WEB_ROOT')) {
 </div>
 
 <!-- Report Logic JS -->
-<script src="<?= WEB_ROOT; ?>assets/js/report.js?v=<?= time(); ?>"></script>
+<script src="<?= WEB_ROOT; ?>assets/js/report.js?v=<?= APP_VERSION; ?>"></script>
+
+<style>
+	/* Override text-primary to use Abacoos green theme on report page */
+	.text-primary {
+		color: #21AC4D !important;
+	}
+	
+	body.dark-mode .text-primary {
+		color: #28c962 !important;
+	}
+</style>

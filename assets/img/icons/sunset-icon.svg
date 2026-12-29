@@ -1,17 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64">
   <defs>
-    <clipPath id="meteoconsSunset0">
-      <path fill="none" d="M512 306H296a21.5 21.5 0 0 0-14 5.3L256 334l-26-22.7a21.5 21.5 0 0 0-14-5.3H0V0h512Z"/>
+    <!-- Mask so only the setting sun above the horizon is visible -->
+    <clipPath id="sun-horizon-mask">
+      <rect x="0" y="0" width="64" height="37" />
     </clipPath>
-    <symbol id="meteoconsSunset1" viewBox="0 0 375 375">
-      <circle cx="187.5" cy="187.5" r="84" fill="none" stroke="#f59e0b" stroke-miterlimit="10" stroke-width="15"/>
-      <path fill="none" stroke="#f59e0b" stroke-linecap="round" stroke-miterlimit="10" stroke-width="15" d="M187.5 57.2V7.5m0 360v-49.7m92.2-222.5l35-35M60.3 314.7l35.1-35.1m0-184.4l-35-35m254.5 254.5l-35.1-35.1M57.2 187.5H7.5m360 0h-49.7">
-        <animateTransform additive="sum" attributeName="transform" dur="6s" repeatCount="indefinite" type="rotate" values="0 187.5 187.5; 45 187.5 187.5"/>
-      </path>
-    </symbol>
   </defs>
-  <g clip-path="url(#meteoconsSunset0)">
-    <use width="375" height="375" href="#meteoconsSunset1" transform="translate(68.5 104.5)"/>
+
+  <style>
+    @keyframes spinSunsetSun {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+    .rotating-sun-group {
+      transform-box: view-box;
+      transform-origin: 32px 36px;
+      animation: spinSunsetSun 12s linear infinite;
+    }
+  </style>
+
+  <!-- 1. ROTATING SUN ONLY (Rays & core spin continuously around center 32, 36) -->
+  <g clip-path="url(#sun-horizon-mask)">
+    <g class="rotating-sun-group">
+      <!-- Sun Core -->
+      <circle cx="32" cy="36" r="13" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+      
+      <!-- 8 Symmetrical Radiant Sun Rays -->
+      <line x1="32" y1="19" x2="32" y2="13" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="44.02" y1="23.98" x2="48.26" y2="19.74" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="49" y1="36" x2="55" y2="36" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="44.02" y1="48.02" x2="48.26" y2="52.26" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="32" y1="53" x2="32" y2="59" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="19.98" y1="48.02" x2="15.74" y2="52.26" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="15" y1="36" x2="9" y2="36" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="19.98" y1="23.98" x2="15.74" y2="19.74" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+
+      <!-- SMIL rotation fallback -->
+      <animateTransform attributeName="transform" type="rotate" from="0 32 36" to="360 32 36" dur="12s" repeatCount="indefinite" />
+    </g>
   </g>
-  <path fill="none" stroke="#f59e0b" stroke-linecap="round" stroke-linejoin="round" stroke-width="18" d="M128 332h88l40 36l40-36h88"/>
+
+  <!-- 2. STATIONARY HORIZON (NEVER ROTATES - completely static) -->
+  <g class="stationary-horizon-group">
+    <!-- Main Horizon Bar -->
+    <line x1="8" y1="40" x2="56" y2="40" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+    <!-- Water Reflection Bar 1 -->
+    <line x1="16" y1="47" x2="48" y2="47" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+    <!-- Water Reflection Bar 2 -->
+    <line x1="24" y1="54" x2="40" y2="54" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+  </g>
 </svg>

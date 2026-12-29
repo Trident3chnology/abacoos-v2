@@ -381,8 +381,10 @@ $(document).ready(function () {
 					$('#kpi-net-cashflow').css('color', '#b91c1c');
 				}
 
-				$('#kpi-savings-rate').html(`<span class="content-enter-smooth">${d.savings_rate}%</span>`);
-				$('#insight-retention-rate').html(`<span class="content-enter-smooth">${d.savings_rate}%</span>`);
+				const retentionVal = parseFloat(d.savings_rate) || 0;
+				const retentionColor = retentionVal >= 0 ? '#178338' : '#b91c1c';
+				$('#kpi-savings-rate').css('color', retentionColor).html(`<span class="content-enter-smooth">${d.savings_rate}%</span>`);
+				$('#insight-retention-rate').css('color', retentionColor).html(`<span class="content-enter-smooth">${d.savings_rate}%</span>`);
 				$('#kpi-total-records').html(`<span class="content-enter-smooth">${d.total_count}</span>`);
 				$('#kpi-avg-transaction').html(`<span class="content-enter-smooth">${d.formatted_avg}</span>`);
 			}
@@ -400,9 +402,9 @@ $(document).ready(function () {
 
 			if (!res.status || !res.data || res.data.length === 0) {
 				container.html(`
-					<div class="col-12 text-center py-4" style="color: #475569;">
+					<div class="col-12 text-center py-4 text-contrast-muted">
 						<i class="fas fa-university fa-2x mb-2 text-primary"></i>
-						<p class="text-xs font-weight-bold mb-0" style="color: #334155;">No active accounts registered for this tenant.</p>
+						<p class="text-xs font-weight-bold mb-0 text-contrast-body">No active accounts registered for this tenant.</p>
 					</div>
 				`);
 				$('#total-volume-indicator').text('₱0.00');
@@ -426,9 +428,14 @@ $(document).ready(function () {
 			}
 
 			// Render individual account audit cards with staggered smooth entrance
+			const isDark = document.body.classList.contains('dark-mode');
 			res.data.forEach((acc, idx) => {
 				const isNetPositive = acc.net >= 0;
-				const netColor = isNetPositive ? '#1d4ed8' : '#b91c1c';
+				const netColor = isNetPositive 
+					? (isDark ? '#38bdf8' : '#1d4ed8') 
+					: (isDark ? '#f87171' : '#b91c1c');
+				const inflowColor = isDark ? '#34d399' : '#047857';
+				const outflowColor = isDark ? '#f87171' : '#b91c1c';
 				const staggerClass = `stagger-${Math.min(idx + 1, 6)}`;
 
 				const cardHtml = `
@@ -440,23 +447,23 @@ $(document).ready(function () {
 								<div class="d-flex align-items-center justify-content-between mb-3">
 									<div class="d-flex align-items-center">
 										<div class="rounded-circle d-flex align-items-center justify-content-center mr-2.5" 
-											style="width: 38px; height: 38px; background: rgba(45, 76, 200, 0.14); color: #2D4CC8;">
+											style="width: 38px; height: 38px; background: rgba(33, 172, 77, 0.14); color: #21AC4D;">
 											<i class="fas fa-wallet" style="font-size: 1rem;"></i>
 										</div>
 										<div>
-											<h5 class="h6 font-weight-black mb-0" style="color: #0f172a; font-size: 1.05rem;">${escapeHtml(acc.account_name)}</h5>
-											<span style="color: #475569; font-weight: 600; font-size: 0.78rem;">${acc.sub_account_count} Sub-Account${acc.sub_account_count === 1 ? '' : 's'}</span>
+											<h5 class="h6 font-weight-black mb-0 text-contrast-title" style="font-size: 1.05rem;">${escapeHtml(acc.account_name)}</h5>
+											<span class="text-contrast-muted" style="font-weight: 600; font-size: 0.78rem;">${acc.sub_account_count} Sub-Account${acc.sub_account_count === 1 ? '' : 's'}</span>
 										</div>
 									</div>
-									<span class="badge badge-pill text-xs font-weight-bold px-2.5 py-1" style="background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1;">
+									<span class="badge badge-pill badge-neu-pill text-xs font-weight-bold px-2.5 py-1">
 										${acc.tx_count} period tx
 									</span>
 								</div>
 
 								<!-- Live Account Balance Hero -->
-								<div class="mb-3 pb-2.5 border-bottom" style="border-color: #cbd5e1 !important;">
-									<div class="text-xs font-weight-bold text-uppercase tracking-wider" style="color: #64748b; font-size: 0.72rem;">Live Account Balance</div>
-									<div class="font-weight-bold" style="font-size: 1.45rem; color: #0f172a; line-height: 1.2; font-weight: 800;">${acc.formatted_balance}</div>
+								<div class="mb-3 pb-2.5 border-bottom neu-card-divider">
+									<div class="text-xs font-weight-bold text-uppercase tracking-wider text-contrast-muted" style="font-size: 0.72rem;">Live Account Balance</div>
+									<div class="font-weight-bold text-contrast-title" style="font-size: 1.45rem; line-height: 1.2; font-weight: 800;">${acc.formatted_balance}</div>
 								</div>
 
 								<!-- Sleek Neumorphic Inset Flow Strip -->
@@ -466,42 +473,42 @@ $(document).ready(function () {
 											<i class="fas fa-arrow-down" style="font-size: 0.72rem;"></i>
 										</div>
 										<div>
-											<div style="font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Inflow</div>
-											<div class="font-weight-bold" style="font-size: 0.95rem; color: #047857; font-weight: 800;">${acc.formatted_inflow}</div>
+											<div class="text-contrast-muted" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase;">Inflow</div>
+											<div class="font-weight-bold" style="font-size: 0.95rem; color: ${inflowColor}; font-weight: 800;">${acc.formatted_inflow}</div>
 										</div>
 									</div>
 
-									<div style="width: 1px; height: 30px; background: #cbd5e1;"></div>
+									<div class="neu-flow-divider" style="width: 1px; height: 30px; background: #cbd5e1;"></div>
 
 									<div class="d-flex align-items-center">
 										<div class="rounded-circle d-flex align-items-center justify-content-center mr-2" style="width: 26px; height: 26px; background: rgba(220, 53, 69, 0.15); color: #b91c1c;">
 											<i class="fas fa-arrow-up" style="font-size: 0.72rem;"></i>
 										</div>
 										<div>
-											<div style="font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Outflow</div>
-											<div class="font-weight-bold" style="font-size: 0.95rem; color: #b91c1c; font-weight: 800;">${acc.formatted_outflow}</div>
+											<div class="text-contrast-muted" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase;">Outflow</div>
+											<div class="font-weight-bold" style="font-size: 0.95rem; color: ${outflowColor}; font-weight: 800;">${acc.formatted_outflow}</div>
 										</div>
 									</div>
 								</div>
 
 								<!-- Period Net Cashflow -->
 								<div class="d-flex align-items-baseline justify-content-between mb-2">
-									<span class="text-xs font-weight-bold text-uppercase" style="color: #475569;">Period Net:</span>
+									<span class="text-xs font-weight-bold text-uppercase text-contrast-muted">Period Net:</span>
 									<span class="font-weight-bold" style="font-size: 1.15rem; color: ${netColor}; font-weight: 800;">${acc.formatted_net}</span>
 								</div>
 							</div>
 
 							<!-- Utilization Bar & Quick Audit Filter Action -->
-							<div class="pt-3 border-top mt-auto" style="border-color: #cbd5e1 !important;">
-								<div class="d-flex justify-content-between text-xs mb-1 font-weight-bold" style="color: #1e293b;">
+							<div class="pt-3 border-top mt-auto neu-card-divider">
+								<div class="d-flex justify-content-between text-xs mb-1 font-weight-bold text-contrast-body">
 									<span>Period Activity Share</span>
-									<span style="color: #0f172a; font-weight: 800;">${acc.utilization_percent}%</span>
+									<span class="text-contrast-title" style="font-weight: 800;">${acc.utilization_percent}%</span>
 								</div>
 								<div class="neu-progress-bar-bg mb-3">
-									<div class="h-100 rounded-pill" style="width: ${acc.utilization_percent}%; background-color: #2D4CC8;"></div>
+									<div class="h-100 rounded-pill" style="width: ${acc.utilization_percent}%; background-color: #21AC4D;"></div>
 								</div>
 								
-								<button type="button" class="btn btn-sm btn-block neu-action-btn btn-audit-account font-weight-bold" data-account-id="${acc.a_id}" style="color: #0f172a; font-size: 0.82rem; padding: 0.48rem 0.8rem;">
+								<button type="button" class="btn btn-sm btn-block neu-action-btn btn-audit-account font-weight-bold" data-account-id="${acc.a_id}" style="font-size: 0.82rem; padding: 0.48rem 0.8rem;">
 									<i class="fas fa-filter mr-1.5 text-primary"></i> Audit Account Ledger
 								</button>
 							</div>
@@ -569,11 +576,11 @@ $(document).ready(function () {
 					<div class="d-flex align-items-center justify-content-between py-2.5 border-bottom content-enter-smooth ${staggerClass}" style="border-color: #cbd5e1 !important;">
 						<div class="d-flex align-items-center">
 							<span class="rounded-circle mr-2 d-inline-block" style="width: 12px; height: 12px; background-color: ${cat.color};"></span>
-							<span class="text-xs font-weight-black text-truncate" style="max-width: 160px; color: #0f172a;">${escapeHtml(cat.category_name)}</span>
+							<span class="text-xs font-weight-black text-truncate text-contrast-title" style="max-width: 160px;">${escapeHtml(cat.category_name)}</span>
 						</div>
 						<div class="d-flex align-items-center">
-							<span class="text-xs font-weight-bold mr-2" style="color: #0f172a; font-weight: 800 !important;">${cat.formatted_amount}</span>
-							<span class="badge text-xs font-weight-bold" style="background: #2D4CC8; color: #ffffff; padding: 4px 8px; border-radius: 6px; font-weight: 800 !important;">${cat.percentage}%</span>
+							<span class="text-xs font-weight-bold mr-2 text-contrast-title" style="font-weight: 800 !important;">${cat.formatted_amount}</span>
+							<span class="badge text-xs font-weight-bold" style="background-color: ${cat.color}; color: #ffffff; padding: 4px 8px; border-radius: 6px; font-weight: 800 !important;">${cat.percentage}%</span>
 						</div>
 					</div>
 				`;
@@ -599,7 +606,7 @@ $(document).ready(function () {
 					data: chartData.values,
 					backgroundColor: chartData.colors,
 					borderWidth: 2,
-					borderColor: '#e6e7ee',
+					borderColor: document.body.classList.contains('dark-mode') ? '#18191c' : '#e6e7ee',
 					hoverOffset: 6
 				}]
 			},
@@ -678,24 +685,24 @@ $(document).ready(function () {
 
 			const rowHtml = `
 				<tr class="neu-table-row border-bottom content-enter-smooth ${staggerClass}" style="border-color: #cbd5e1 !important;">
-					<td class="py-3 px-3 text-xs font-weight-black text-nowrap" style="color: #0f172a;">${t.date}</td>
+					<td class="py-3 px-3 text-xs font-weight-black text-nowrap text-contrast-title">${t.date}</td>
 					<td class="py-3 px-3">
 						<div class="d-flex align-items-center">
 							<i class="fas ${iconClass} mr-2.5" style="font-size: 0.95rem;"></i>
 							<div>
-								<div class="font-weight-black text-xs mb-0" style="color: #0f172a;">${t.description}</div>
-								${t.remarks ? `<small class="font-weight-bold" style="font-size: 0.76rem; color: #475569;">${t.remarks}</small>` : ''}
+								<div class="font-weight-black text-xs mb-0 text-contrast-title">${t.description}</div>
+								${t.remarks ? `<small class="font-weight-bold text-contrast-muted" style="font-size: 0.76rem;">${t.remarks}</small>` : ''}
 							</div>
 						</div>
 					</td>
 					<td class="py-3 px-3">
-						<span class="badge badge-pill px-2.5 py-1 text-xs font-weight-bold" style="background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1;">
+						<span class="badge badge-pill badge-neu-pill px-2.5 py-1 text-xs font-weight-bold">
 							${t.category}
 						</span>
 					</td>
 					<td class="py-3 px-3">
-						<span class="font-weight-black" style="color: #0f172a; font-size: 0.85rem;">${t.account}</span>
-						<div class="font-weight-semibold" style="color: #475569; font-size: 0.78rem;">${t.sub_account}</div>
+						<span class="font-weight-black text-contrast-title" style="font-size: 0.85rem;">${t.account}</span>
+						<div class="font-weight-semibold text-contrast-muted" style="font-size: 0.78rem;">${t.sub_account}</div>
 					</td>
 					<td class="py-3 px-3 text-center">
 						<span class="badge px-2.5 py-1 text-xs font-weight-black" style="${badgeStyle} letter-spacing: 0.04em; border-radius: 20px;">

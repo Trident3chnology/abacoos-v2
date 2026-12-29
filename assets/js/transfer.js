@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", function () {
             : null;
 
         const palette = paletteFor(selectedItem);
-        const isCustomCard = bankTheme && bankTheme.template && bankTheme.template.id !== 'default';
+        const isCustomCard = bankTheme && ((bankTheme.template && bankTheme.template.id !== 'default') || (bankTheme.logo && bankTheme.logo.id !== 'default'));
 
         if (isCustomCard) {
             let textColor = bankTheme.textColor || '#ffffff';
@@ -52,9 +52,16 @@ document.addEventListener("DOMContentLoaded", function () {
             let shadow = bankTheme.shadow || `0 12px 28px -6px ${palette.shadow}`;
 
             if (bankTheme.svgUrl) {
+                // Remove cache-busting parameter for better caching
+                const finalSvgUrl = bankTheme.svgUrl.startsWith('data:') ? bankTheme.svgUrl : bankTheme.svgUrl;
+                
+                // Preload the image for faster display
+                const img = new Image();
+                img.src = finalSvgUrl;
+                
                 cardEl.attr('style', `
                     background-color: ${bankTheme.bg || '#00026C'} !important;
-                    background-image: url('${bankTheme.svgUrl}?v=${new Date().getTime()}') !important;
+                    background-image: url('${finalSvgUrl}') !important;
                     background-position: center !important;
                     background-size: cover !important;
                     background-repeat: no-repeat !important;
@@ -84,20 +91,27 @@ document.addEventListener("DOMContentLoaded", function () {
             if (labelEl.length) labelEl.css('color', subTextColor);
             if (badgeTagEl.length) badgeTagEl.css('color', subTextColor);
 
-            // Official Bank Logo SVG
-            if (bankTheme.logoUrl) {
+            // Official Bank Logo SVG or Custom Logo
+            if (bankTheme.logo && bankTheme.logo.id === 'none') {
+                logoContainer.empty().css('display', 'none');
+            } else if (bankTheme.logoUrl) {
                 logoContainer.css('display', 'flex').html(`
-                    <img src="${bankTheme.logoUrl}" alt="${bankTheme.logoText || 'Bank'}" style="max-height:24px; max-width:95px; object-fit:contain; filter:${bankTheme.logoFilter || 'brightness(0) invert(1)'}; transition:all 200ms ease;">
+                    <img src="${bankTheme.logoUrl}" alt="" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';" style="max-height:24px; max-width:95px; object-fit:contain; filter:${bankTheme.logoFilter || 'none'}; transition:all 200ms ease;"><span class="font-weight-black uppercase text-xs px-2.5 py-0.5 rounded-pill" style="display:none; color:${bankTheme.badgeText || '#21AC4D'}; background:${bankTheme.badgeBg || 'rgba(33, 172, 77, 0.12)'}; font-size:0.65rem; letter-spacing:0.04em;">${bankTheme.logoText || 'BANK'}</span>
                 `);
             } else if (bankTheme.logoText) {
                 logoContainer.css('display', 'flex').html(`
-                    <span class="font-weight-black uppercase text-xs px-2.5 py-0.5 rounded-pill" style="color:${bankTheme.badgeText || '#2D4CC8'}; background:${bankTheme.badgeBg || 'rgba(45, 76, 200, 0.12)'}; font-size:0.65rem; letter-spacing:0.04em;">${bankTheme.logoText}</span>
+                    <span class="font-weight-black uppercase text-xs px-2.5 py-0.5 rounded-pill" style="color:${bankTheme.badgeText || '#21AC4D'}; background:${bankTheme.badgeBg || 'rgba(33, 172, 77, 0.12)'}; font-size:0.65rem; letter-spacing:0.04em;">${bankTheme.logoText}</span>
                 `);
             } else {
                 logoContainer.css('display', 'flex').html(`
                     <div class="rounded-circle" style="width:20px;height:20px;background:rgba(255,255,255,0.3);margin-right:-6px;"></div>
                     <div class="rounded-circle" style="width:20px;height:20px;background:rgba(255,255,255,0.5);"></div>
                 `);
+            }
+
+            // Real-time smart auto-invert luminance detection
+            if (typeof applySmartCardContrast === 'function') {
+                applySmartCardContrast(cardEl, bankTheme.svgUrl || bankTheme.bg);
             }
         } else {
             // Standard fallback palette
@@ -142,9 +156,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 if (subAccounts.length > 0) {
                     subAccounts.forEach(item => {
-                        const optionHtml = `<option value="${item.sa_id}">${item.account_name} - ${item.sub_account_name} (${formatPesos(item.balance)})</option>`;
-                        selDebit.append(optionHtml);
-                        selCredit.append(optionHtml);
+                        const disabledDebit = (item.can_transfer_from === false) ? 'disabled' : '';
+                        const suffix = (item.can_transfer_from === false) ? ' (View Only)' : '';
+                        selDebit.append(`<option value="${item.sa_id}" ${disabledDebit}>${item.account_name} - ${item.sub_account_name} (${formatPesos(item.balance)})${suffix}</option>`);
+                        selCredit.append(`<option value="${item.sa_id}">${item.account_name} - ${item.sub_account_name} (${formatPesos(item.balance)})</option>`);
                     });
                 }
 
@@ -214,12 +229,19 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         setTimeout(() => {
+            const submitBtn = $('#btn-submit-transfer');
             if (selected) {
                 nameEl.text(`${selected.account_name} (${selected.sub_account_name})`);
                 balEl.html(formatPesos(selected.balance));
+                if (selected.can_transfer_from === false) {
+                    submitBtn.prop('disabled', true).addClass('opacity-50 pointer-events-none').html('<i class="fas fa-lock mr-2"></i> Transfer Restricted on this Account');
+                } else {
+                    submitBtn.prop('disabled', false).removeClass('opacity-50 pointer-events-none').html('<i class="fa-solid fa-arrow-right-arrow-left mr-2"></i> Confirm Transfer');
+                }
             } else {
                 nameEl.text('DEBIT FROM ACCOUNT');
                 balEl.html(formatPesos(0));
+                submitBtn.prop('disabled', false).removeClass('opacity-50 pointer-events-none').html('<i class="fa-solid fa-arrow-right-arrow-left mr-2"></i> Confirm Transfer');
             }
             nameEl.add(balEl).css('opacity', '1');
         }, 50);
@@ -255,11 +277,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 50);
     });
 
-    // 3D Parallax Orbit FLIP 60fps Card Swap (/animate)
-    // Cards orbit past each other in 3D space (perspective, tilt, depth layering, elastic spring).
-    // 100% GPU compositor accelerated, 0ms start latency, zero opacity flicker.
+    // 3D Parallax Orbit Card Swap (/animate)
+    // Runs via Web Animations API (WAAPI): 100% GPU compositor accelerated, deterministic, zero dropped frames.
+    // Handles rapid successive clicks via .finish() so animation never fails to trigger or gets stuck.
     let isSwapping = false;
     let swapRotation = 0;
+    let currentAnimSource = null;
+    let currentAnimTarget = null;
+    let currentAnimIcon = null;
 
     document.addEventListener('click', function (e) {
         var btnEl = e.target.closest('#btn-swap-accounts');
@@ -269,38 +294,53 @@ document.addEventListener("DOMContentLoaded", function () {
         var selCredit = document.getElementById('sel-credit-to');
         if (!selDebit || !selCredit) return;
 
-        if (isSwapping) return;
-        isSwapping = true;
+        // If an animation is currently running, finish it immediately to flush the pending swap
+        if (currentAnimSource && currentAnimSource.playState === 'running') {
+            try { currentAnimSource.finish(); } catch (err) {}
+        }
+        if (currentAnimTarget && currentAnimTarget.playState === 'running') {
+            try { currentAnimTarget.finish(); } catch (err) {}
+        }
+        if (currentAnimIcon && currentAnimIcon.playState === 'running') {
+            try { currentAnimIcon.finish(); } catch (err) {}
+        }
 
         var sourceEl = document.getElementById('card-source-summary');
         var targetEl = document.getElementById('card-target-summary');
         var iconEl   = document.getElementById('img-swap-icon');
 
-        if (!sourceEl || !targetEl) {
-            isSwapping = false;
-            return;
-        }
+        if (!sourceEl || !targetEl) return;
 
         var debitVal  = selDebit.value;
         var creditVal = selCredit.value;
 
-        // 1. Measure exact vertical offset before state change
+        // 1. Measure exact vertical distance between source and target cards
         var srcRect = sourceEl.getBoundingClientRect();
         var tgtRect = targetEl.getBoundingClientRect();
         var distY   = Math.round(tgtRect.top - srcRect.top) || 215;
 
-        // 2. Rotate swap icon + trigger button shockwave pulse
+        // 2. Rotate swap icon smoothly
         swapRotation += 180;
         if (iconEl) {
-            iconEl.style.transition = 'transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1)';
-            iconEl.style.transform  = 'rotate(' + swapRotation + 'deg)';
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                iconEl.style.transform = 'rotate(' + swapRotation + 'deg)';
+            } else {
+                currentAnimIcon = iconEl.animate([
+                    { transform: 'rotate(' + (swapRotation - 180) + 'deg)' },
+                    { transform: 'rotate(' + swapRotation + 'deg)' }
+                ], {
+                    duration: 320,
+                    easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    fill: 'forwards'
+                });
+            }
         }
 
         btnEl.classList.remove('btn-swap-pulse');
         void btnEl.offsetWidth;
         btnEl.classList.add('btn-swap-pulse');
 
-        // Trigger metallic specular light sheen sweep on both cards
+        // Trigger specular sheen sweep
         var sheenSource = document.getElementById('sheen-source');
         var sheenTarget = document.getElementById('sheen-target');
         if (sheenSource) {
@@ -314,7 +354,7 @@ document.addEventListener("DOMContentLoaded", function () {
             sheenTarget.classList.add('card-sheen-active');
         }
 
-        // 3. Update DOM select values and card contents/theme immediately
+        // 3. Immediately swap state values & contents in DOM
         selDebit.value  = creditVal;
         selCredit.value = debitVal;
 
@@ -343,56 +383,72 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById('lbl-target-balance').innerHTML = formatPesos(0);
         }
 
-        // 4. INVERT STEP: 3D Parallax positioning (Source lifts forward/right; Target dips back/left)
-        sourceEl.style.transition = 'none';
-        targetEl.style.transition = 'none';
+        // Trigger change silently for external listeners
+        if (typeof $ !== 'undefined') {
+            $(selDebit).trigger('change', [{ silent: true }]);
+            $(selCredit).trigger('change', [{ silent: true }]);
+        }
 
-        sourceEl.style.transform  = 'perspective(800px) translate3d(14px, ' + distY + 'px, 35px) rotateZ(-3.5deg) rotateX(6deg) scale(1.03)';
-        targetEl.style.transform  = 'perspective(800px) translate3d(-14px, -' + distY + 'px, -25px) rotateZ(3.5deg) rotateX(-6deg) scale(0.94)';
-        
-        sourceEl.style.zIndex     = '20';
-        targetEl.style.zIndex     = '5';
-        targetEl.style.opacity    = '0.88';
+        // 4. If user prefers reduced motion, skip 3D orbit
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
 
-        sourceEl.style.boxShadow  = '0 22px 40px -8px rgba(0, 0, 0, 0.45)';
-        targetEl.style.boxShadow  = '0 8px 18px -4px rgba(0, 0, 0, 0.2)';
+        // 5. 3D Orbit Animation via WAAPI
+        // sourceEl is currently at the top slot (now holding the old bottom account) -> travels up from bottom (distY)
+        // targetEl is currently at the bottom slot (now holding the old top account) -> travels down from top (-distY)
+        isSwapping = true;
+        sourceEl.style.zIndex = '20';
+        targetEl.style.zIndex = '5';
 
-        // Force browser layout flush
-        void sourceEl.offsetHeight;
+        var easeOutCurve = 'cubic-bezier(0.23, 1, 0.32, 1)'; // standard design system token
 
-        // 5. PLAY STEP: 3D Spring Orbit to resting position
-        requestAnimationFrame(function () {
-            var springEase = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
-            var animProps = 'transform 360ms ' + springEase + ', box-shadow 360ms ease, opacity 360ms ease';
+        var sourceKeyframes = [
+            {
+                transform: 'perspective(800px) translate3d(12px, ' + distY + 'px, 30px) rotateZ(-3deg) scale(1.02)',
+                boxShadow: '0 20px 38px -6px rgba(0, 0, 0, 0.42)',
+                opacity: 0.96
+            },
+            {
+                transform: 'perspective(800px) translate3d(0, 0, 0) rotateZ(0deg) scale(1)',
+                boxShadow: '',
+                opacity: 1
+            }
+        ];
 
-            sourceEl.style.transition = animProps;
-            targetEl.style.transition = animProps;
+        var targetKeyframes = [
+            {
+                transform: 'perspective(800px) translate3d(-12px, -' + distY + 'px, -25px) rotateZ(3deg) scale(0.96)',
+                boxShadow: '0 6px 16px -4px rgba(0, 0, 0, 0.2)',
+                opacity: 0.88
+            },
+            {
+                transform: 'perspective(800px) translate3d(0, 0, 0) rotateZ(0deg) scale(1)',
+                boxShadow: '',
+                opacity: 1
+            }
+        ];
 
-            sourceEl.style.transform  = 'perspective(800px) translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) scale(1)';
-            targetEl.style.transform  = 'perspective(800px) translate3d(0, 0, 0) rotateZ(0deg) rotateX(0deg) scale(1)';
-            targetEl.style.opacity    = '1';
+        var animOptions = {
+            duration: 320,
+            easing: easeOutCurve,
+            fill: 'none'
+        };
 
-            setTimeout(function () {
-                sourceEl.style.transition = '';
-                targetEl.style.transition = '';
-                sourceEl.style.transform  = '';
-                targetEl.style.transform  = '';
-                sourceEl.style.zIndex     = '';
-                targetEl.style.zIndex     = '';
-                sourceEl.style.boxShadow  = '';
-                targetEl.style.boxShadow  = '';
-                targetEl.style.opacity    = '';
-                btnEl.classList.remove('btn-swap-pulse');
-                if (sheenSource) sheenSource.classList.remove('card-sheen-active');
-                if (sheenTarget) sheenTarget.classList.remove('card-sheen-active');
-                isSwapping = false;
+        currentAnimSource = sourceEl.animate(sourceKeyframes, animOptions);
+        currentAnimTarget = targetEl.animate(targetKeyframes, animOptions);
 
-                if (typeof $ !== 'undefined') {
-                    $(selDebit).trigger('change', [{ silent: true }]);
-                    $(selCredit).trigger('change', [{ silent: true }]);
-                }
-            }, 420);
-        });
+        function cleanupSwap() {
+            sourceEl.style.zIndex = '';
+            targetEl.style.zIndex = '';
+            btnEl.classList.remove('btn-swap-pulse');
+            if (sheenSource) sheenSource.classList.remove('card-sheen-active');
+            if (sheenTarget) sheenTarget.classList.remove('card-sheen-active');
+            isSwapping = false;
+        }
+
+        currentAnimSource.onfinish = cleanupSwap;
+        currentAnimSource.oncancel = cleanupSwap;
     });
 
     // MAX Preset Button Handler
@@ -426,7 +482,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const pesoSymbol = $('#lbl-peso-symbol');
         if (cleanVal.length > 0 && parseFloat(cleanVal) > 0) {
-            pesoSymbol.css('color', '#2D4CC8');
+            pesoSymbol.css('color', '#21AC4D');
         } else {
             pesoSymbol.css('color', '#94a3b8');
         }
@@ -443,52 +499,24 @@ document.addEventListener("DOMContentLoaded", function () {
         const transferDate = $('#txt-transfer-date').val();
 
         if (!fromAccount || !toAccount) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Selection Required',
-                    text: 'Please select both source and target sub-accounts.',
-                    confirmButtonText: 'OK'
-                });
-            }
+            showLottieErrorAlert('Selection Required', 'Please select both source and target sub-accounts.');
             return;
         }
 
         if (fromAccount === toAccount) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Invalid Selection',
-                    text: 'Source and target sub-accounts cannot be the same.',
-                    confirmButtonText: 'OK'
-                });
-            }
+            showLottieErrorAlert('Invalid Selection', 'Source and target sub-accounts cannot be the same.');
             return;
         }
 
         const amount = parseFloat(rawAmount);
         if (isNaN(amount) || amount <= 0) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Invalid Amount',
-                    text: 'Please enter a valid transfer amount greater than 0.',
-                    confirmButtonText: 'OK'
-                });
-            }
+            showLottieErrorAlert('Invalid Amount', 'Please enter a valid transfer amount greater than 0.');
             return;
         }
 
         const sourceSub = subAccountsData.find(item => item.sa_id == fromAccount);
         if (sourceSub && amount > parseFloat(sourceSub.balance)) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Insufficient Balance',
-                    text: `Available balance in ${sourceSub.sub_account_name} is ${formatPesos(sourceSub.balance)}.`,
-                    confirmButtonText: 'OK'
-                });
-            }
+            showLottieErrorAlert('Insufficient Balance', `Available balance in ${sourceSub.sub_account_name} is ${formatPesos(sourceSub.balance)}.`);
             return;
         }
 
@@ -500,6 +528,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const modal = $('#modal-transfer-process');
         const contentWrapper = $('#modal-transfer-content-wrapper');
 
+        // Store transfer data in modal element for later access
+        modal.data('transferData', {
+            fromAccount: fromAccount,
+            toAccount: toAccount,
+            amount: amount,
+            categoryId: categoryId,
+            transferDate: transferDate
+        });
+
         const sourceSub = subAccountsData.find(item => item.sa_id == fromAccount);
         const targetSub = subAccountsData.find(item => item.sa_id == toAccount);
 
@@ -509,21 +546,21 @@ document.addEventListener("DOMContentLoaded", function () {
         // Stage 1: Render Confirmation Modal View (With Cancel and Confirm Send buttons)
         contentWrapper.removeClass('modal-content-fade-out modal-content-fade-in').html(`
             <div id="lottie-container" class="mb-2 d-flex align-items-center justify-content-center"></div>
-            <h4 class="font-weight-black mb-1" id="lbl-modal-title" style="font-family: 'Outfit', sans-serif; color: #0f172a;">Confirm Transfer?</h4>
-            <p class="text-xs font-weight-bold text-gray-500 mb-4" id="lbl-modal-subtitle">Please review your transfer details before sending.</p>
+            <h4 class="font-weight-black mb-1 text-contrast-title" id="lbl-modal-title" style="font-family: 'Outfit', sans-serif;">Confirm Transfer?</h4>
+            <p class="text-xs font-weight-bold text-contrast-muted mb-4" id="lbl-modal-subtitle">Please review your transfer details before sending.</p>
             
-            <div class="shadow-inset rounded-xl p-3.5 mb-4 text-left" style="background: #e6e7ee; border: 1px solid rgba(255,255,255,0.6);">
+            <div class="shadow-inset rounded-xl p-3.5 mb-4 text-left">
                 <div class="d-flex justify-content-between align-items-center mb-2.5 pb-2 border-bottom border-gray-300/50">
-                    <span class="receipt-header-label uppercase" style="font-size: 0.72rem; color: #64748b; font-weight: 800;">Transfer Amount</span>
-                    <span class="h5 mb-0 text-primary font-weight-black" id="lbl-modal-amount" style="color: #2D4CC8 !important;">${formatPesos(amount)}</span>
+                    <span class="receipt-header-label uppercase" style="font-size: 0.72rem; font-weight: 800;">Transfer Amount</span>
+                    <span class="h5 mb-0 text-primary font-weight-black" id="lbl-modal-amount" style="color: #21AC4D !important;">${formatPesos(amount)}</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="receipt-row-label" style="font-size: 0.78rem; color: #475569; font-weight: 700;">From Source</span>
-                    <span class="receipt-row-value text-truncate font-weight-bold" id="lbl-modal-source" style="max-width: 210px; font-size: 0.82rem; color: #0f172a;">${sourceLabel}</span>
+                    <span class="receipt-row-label" style="font-size: 0.78rem; font-weight: 700;">From Source</span>
+                    <span class="receipt-row-value text-truncate font-weight-bold" id="lbl-modal-source" style="max-width: 210px; font-size: 0.82rem;">${sourceLabel}</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="receipt-row-label" style="font-size: 0.78rem; color: #475569; font-weight: 700;">To Target</span>
-                    <span class="receipt-row-value text-truncate font-weight-bold" id="lbl-modal-target" style="max-width: 210px; font-size: 0.82rem; color: #0f172a;">${targetLabel}</span>
+                    <span class="receipt-row-label" style="font-size: 0.78rem; font-weight: 700;">To Target</span>
+                    <span class="receipt-row-value text-truncate font-weight-bold" id="lbl-modal-target" style="max-width: 210px; font-size: 0.82rem;">${targetLabel}</span>
                 </div>
             </div>
 
@@ -535,7 +572,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         </button>
                     </div>
                     <div class="col-6 pl-2">
-                        <button type="button" class="btn btn-primary shadow-soft btn-pill w-100 py-2.5 text-white neu-btn-press" id="btn-proceed-transfer" style="background: linear-gradient(135deg, #2D4CC8 0%, #1e3a8a 100%); font-weight: 800;">
+                        <button type="button" class="btn btn-primary shadow-soft btn-pill w-100 py-2.5 text-white neu-btn-press" id="btn-proceed-transfer" style="background: linear-gradient(135deg, #21AC4D 0%, #178338 100%); font-weight: 800;">
                             Confirm Send
                         </button>
                     </div>
@@ -548,6 +585,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Handle "Confirm Send" button click inside modal (Stage 2)
         $(document).off('click', '#btn-proceed-transfer').on('click', '#btn-proceed-transfer', function () {
+            // Retrieve stored transfer data
+            const transferData = modal.data('transferData');
+            const { fromAccount, toAccount, amount, categoryId, transferDate } = transferData;
+            
             contentWrapper.addClass('modal-content-fade-out');
 
             setTimeout(() => {
@@ -555,8 +596,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 contentWrapper.html(`
                     <div class="text-center py-4">
                         <div id="lottie-container" class="mb-3 d-flex align-items-center justify-content-center"></div>
-                        <h4 class="font-weight-black mb-1" style="font-family: 'Outfit', sans-serif; color: #0f172a;">Processing Transfer...</h4>
-                        <p class="text-xs font-weight-bold text-gray-500 mb-0">Executing secure internal transfer</p>
+                        <h4 class="font-weight-black mb-1 text-contrast-title" style="font-family: 'Outfit', sans-serif;">Processing Transfer...</h4>
+                        <p class="text-xs font-weight-bold text-contrast-muted mb-0">Executing secure internal transfer</p>
                     </div>
                 `);
 
@@ -564,16 +605,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 renderLottieAnimation('assets/animation/SbUEdyd89J.json', true);
 
                 // Send AJAX Request
+                const formData = new URLSearchParams({
+                    fromAccount: String(fromAccount),
+                    toAccount: String(toAccount),
+                    transferAmount: String(amount),
+                    transferCategory: categoryId || '',
+                    transferDate: transferDate || ''
+                });
+                
                 fetch('process.php?action=process_transfer', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({
-                        fromAccount: fromAccount,
-                        toAccount: toAccount,
-                        transferAmount: amount,
-                        transferCategory: categoryId || '',
-                        transferDate: transferDate || ''
-                    })
+                    body: formData
                 })
                     .then(res => res.json())
                     .then(res => {
@@ -585,9 +628,9 @@ document.addEventListener("DOMContentLoaded", function () {
                                     contentWrapper.html(`
                                         <div class="text-center py-4">
                                             <div id="lottie-container" class="mb-3 d-flex align-items-center justify-content-center"></div>
-                                            <h4 class="font-weight-black mb-1" style="font-family: 'Outfit', sans-serif; color: #0f172a;">Transfer Successful!</h4>
-                                            <p class="text-xs font-weight-bold text-gray-500 mb-4">${res.message || 'Funds successfully moved.'}</p>
-                                            <button type="button" class="btn btn-primary shadow-soft font-weight-black px-4 py-2.5 rounded-pill text-white neu-btn-press" id="btn-transfer-done" style="background: linear-gradient(135deg, #2D4CC8 0%, #1e3a8a 100%);">
+                                            <h4 class="font-weight-black mb-1 text-contrast-title" style="font-family: 'Outfit', sans-serif;">Transfer Successful!</h4>
+                                            <p class="text-xs font-weight-bold text-contrast-muted mb-4">${res.message || 'Funds successfully moved.'}</p>
+                                            <button type="button" class="btn btn-primary shadow-soft font-weight-black px-4 py-2.5 rounded-pill text-white neu-btn-press" id="btn-transfer-done" style="background: linear-gradient(135deg, #21AC4D 0%, #178338 100%);">
                                                 Done
                                             </button>
                                         </div>

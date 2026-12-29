@@ -40,8 +40,8 @@ function doLogin()
 		];
 	}
 
-	// Get User
-	$stmt = $conn->prepare("SELECT t_id, user_id, first_name, password 
+	// Get User with verification status
+	$stmt = $conn->prepare("SELECT t_id, user_id, first_name, password, is_verified, email
 							FROM bs_user 
 							WHERE email = :email 
 							AND is_deleted != '1'
@@ -77,11 +77,19 @@ function doLogin()
 		];
 	}
 
-	// Convert existing t_id string to array
-	// $tId = !empty($user['t_id']) ? explode(',', $user['t_id']) : [];
-	// $tId[0];
+	// Check if user is verified
+	if ($user['is_verified'] != '1') {
+		// Store user info in session for verification page
+		$_SESSION['user_id'] = $user['user_id'];
+		$_SESSION['t_id'] = $user['t_id'];
+		$_SESSION['pending_verification_email'] = $user['email'];
+		
+		// Redirect to verification page
+		header("Location: " . WEB_ROOT . "include/verification");
+		exit;
+	}
 
-	// Login success
+	// Login success - user is verified
 	$_SESSION['user_id'] = $user['user_id'];
 	$_SESSION['t_id'] = $user['t_id'];
 
@@ -261,7 +269,7 @@ function doLogout()
 		}
 	}
 
-	header('Location:' . WEB_ROOT . '');
+	header('Location: ' . WEB_ROOT . 'login');
 	exit;
 }
 

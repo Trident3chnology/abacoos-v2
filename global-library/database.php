@@ -19,11 +19,47 @@ $today_day = date("l");
 $today_time = date("H");
 $today_a = date("a");
 
-// Database Config
-$dbHost = 'localhost';
-$dbUser = 'root';
-$dbPass = '';
-$dbName = 'db_abacoos_v2';
+// Auto-detect Localhost vs Live Server (Hostinger)
+$isLocal = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1']) 
+           || (isset($_SERVER['HTTP_HOST']) && str_starts_with($_SERVER['HTTP_HOST'], 'localhost:'))
+           || php_sapi_name() === 'cli';
+
+if ($isLocal) {
+    // Local XAMPP Config
+    $dbHost  = 'localhost';
+    $dbUser  = 'root';
+    $dbPass  = '';
+    $dbName  = 'db_abacoos_v2';
+    
+    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+    if (str_contains($requestUri, '/abacoosv2testpilot/')) {
+        $webRoot = '/abacoosv2testpilot/';
+    } elseif (str_contains($requestUri, '/abacoosv2/')) {
+        $webRoot = '/abacoosv2/';
+    } elseif (str_contains($requestUri, '/abacoos-v2/')) {
+        $webRoot = '/abacoos-v2/';
+    } else {
+        $webRoot = '/abacoos-v2/';
+    }
+} else {
+    // Live Server (Hostinger) Config
+    $dbHost  = 'localhost';
+    $dbUser  = 'u484295633_abacoosv2';
+    $dbPass  = 'Gamechanger2026##';
+    $dbName  = 'u484295633_abacoosv2';
+
+    // If accessed via abacoos.net/abacoosv2testpilot/, abacoos.net/abacoosv2/ or directly as root
+    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+    if (str_contains($requestUri, '/abacoosv2testpilot/')) {
+        $webRoot = '/abacoosv2testpilot/';
+    } elseif (str_contains($requestUri, '/abacoosv2/')) {
+        $webRoot = '/abacoosv2/';
+    } elseif (str_contains($requestUri, '/abacoos-v2/')) {
+        $webRoot = '/abacoos-v2/';
+    } else {
+        $webRoot = '/';
+    }
+}
 
 try {
     $conn = new PDO(
@@ -47,9 +83,9 @@ $user_data = null;
 
 if ($userId) {
     $stmt = $conn->prepare("SELECT *
-                                    FROM bs_user 
-                                    WHERE user_id = :user_id AND is_deleted != '1'
-                                    LIMIT 1");
+                            FROM bs_user 
+                            WHERE user_id = :user_id AND is_deleted != '1'
+                            LIMIT 1");
 
     $stmt->execute(['user_id' => $userId]);
     $user_data = $stmt->fetch();
@@ -57,9 +93,7 @@ if ($userId) {
 
 // Paths
 $thisFile = str_replace('\\', '/', __FILE__);
-
 $srvRoot = str_replace('global-library/database.php', '', $thisFile);
-$webRoot = '/abacoos-v2/';
 
 if (!defined('WEB_ROOT')) {
     define('WEB_ROOT', $webRoot);
@@ -68,4 +102,10 @@ if (!defined('WEB_ROOT')) {
 if (!defined('SRV_ROOT')) {
     define('SRV_ROOT', $srvRoot);
 }
+
+if (!defined('APP_VERSION')) {
+    define('APP_VERSION', '2.3.8');
+}
+
+require_once __DIR__ . '/permissions.php';
 ?>

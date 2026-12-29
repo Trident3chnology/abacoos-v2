@@ -371,7 +371,6 @@ $(document).ready(function () {
 
         var $temp = $('<textarea>');
         $('body').append($temp);
-        console.log(htmlDecoded);
         $temp.val(htmlDecoded).select();
         document.execCommand('copy');
         $temp.remove();

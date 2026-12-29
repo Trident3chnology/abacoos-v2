@@ -126,6 +126,88 @@ function check_add_account_name_data()
 	exit;
 }
 
+/**
+ * Processes custom uploaded card covers and logos, saving them to assets/img/upload/
+ * Returns the combined theme string, e.g. "bpi_custom:cover-12345.png" or "custom:logo-123.png_tpl-19"
+ */
+function processAccountThemeInputs($bankLogoInput, $cardThemeInput)
+{
+	$uploadDir = SRV_ROOT . 'assets/img/upload/';
+	if (!is_dir($uploadDir)) {
+		@mkdir($uploadDir, 0755, true);
+	}
+
+	$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'svg', 'gif'];
+
+	// 1. Process Bank Logo
+	$bankLogo = trim($bankLogoInput ?? 'default');
+	$existingCustomLogo = trim($_POST['existingCustomLogo'] ?? '');
+	$customLogoBase64 = trim($_POST['customLogoBase64'] ?? '');
+
+	if (isset($_FILES['customLogoFile']) && !empty($_FILES['customLogoFile']['tmp_name']) && is_uploaded_file($_FILES['customLogoFile']['tmp_name'])) {
+		$origName = $_FILES['customLogoFile']['name'];
+		$ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+		if (in_array($ext, $allowedExtensions)) {
+			$newLogoName = 'logo-' . md5(uniqid(rand(), true)) . '-' . time() . '.' . $ext;
+			if (move_uploaded_file($_FILES['customLogoFile']['tmp_name'], $uploadDir . $newLogoName)) {
+				$bankLogo = 'custom:' . $newLogoName;
+			}
+		}
+	} elseif (!empty($customLogoBase64) && strpos($customLogoBase64, 'data:image/') === 0) {
+		if (preg_match('/^data:image\/(\w+);base64,/', $customLogoBase64, $m)) {
+			$ext = strtolower($m[1]);
+			if ($ext === 'jpeg') $ext = 'jpg';
+			if (in_array($ext, $allowedExtensions)) {
+				$raw = base64_decode(substr($customLogoBase64, strpos($customLogoBase64, ',') + 1));
+				if ($raw !== false) {
+					$newLogoName = 'logo-' . md5(uniqid(rand(), true)) . '-' . time() . '.' . $ext;
+					if (file_put_contents($uploadDir . $newLogoName, $raw)) {
+						$bankLogo = 'custom:' . $newLogoName;
+					}
+				}
+			}
+		}
+	} elseif ($bankLogo === 'custom' && !empty($existingCustomLogo)) {
+		$safeExisting = basename($existingCustomLogo);
+		$bankLogo = 'custom:' . $safeExisting;
+	}
+
+	// 2. Process Card Background Template
+	$cardTheme = trim($cardThemeInput ?? 'default');
+	$existingCustomBg = trim($_POST['existingCustomBg'] ?? '');
+	$customBgBase64 = trim($_POST['customBgBase64'] ?? '');
+
+	if (isset($_FILES['customBgFile']) && !empty($_FILES['customBgFile']['tmp_name']) && is_uploaded_file($_FILES['customBgFile']['tmp_name'])) {
+		$origName = $_FILES['customBgFile']['name'];
+		$ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+		if (in_array($ext, $allowedExtensions)) {
+			$newBgName = 'cover-' . md5(uniqid(rand(), true)) . '-' . time() . '.' . $ext;
+			if (move_uploaded_file($_FILES['customBgFile']['tmp_name'], $uploadDir . $newBgName)) {
+				$cardTheme = 'custom:' . $newBgName;
+			}
+		}
+	} elseif (!empty($customBgBase64) && strpos($customBgBase64, 'data:image/') === 0) {
+		if (preg_match('/^data:image\/(\w+);base64,/', $customBgBase64, $m)) {
+			$ext = strtolower($m[1]);
+			if ($ext === 'jpeg') $ext = 'jpg';
+			if (in_array($ext, $allowedExtensions)) {
+				$raw = base64_decode(substr($customBgBase64, strpos($customBgBase64, ',') + 1));
+				if ($raw !== false) {
+					$newBgName = 'cover-' . md5(uniqid(rand(), true)) . '-' . time() . '.' . $ext;
+					if (file_put_contents($uploadDir . $newBgName, $raw)) {
+						$cardTheme = 'custom:' . $newBgName;
+					}
+				}
+			}
+		}
+	} elseif ($cardTheme === 'custom' && !empty($existingCustomBg)) {
+		$safeExisting = basename($existingCustomBg);
+		$cardTheme = 'custom:' . $safeExisting;
+	}
+
+	return $bankLogo . '_' . $cardTheme;
+}
+
 /*
 	Add Account Data
 */
@@ -136,9 +218,15 @@ function add_account_data()
 	$tenantId = $_SESSION['t_id'];
 
 	$addAccountName = trim($_POST['addAccountName'] ?? '');
-	$bankLogo = trim($_POST['bankLogo'] ?? 'default');
-	$cardTheme = trim($_POST['cardTheme'] ?? 'default');
-	$combinedTheme = $bankLogo . '_' . $cardTheme;
+	$combinedTheme = processAccountThemeInputs($_POST['bankLogo'] ?? 'default', $_POST['cardTheme'] ?? 'default');
+
+	$referer = $_SERVER['HTTP_REFERER'] ?? '';
+	$returnTo = $_POST['returnTo'] ?? $_GET['returnTo'] ?? '';
+	if ($returnTo === 'home' || (empty($returnTo) && !empty($referer) && strpos($referer, '/account') === false)) {
+		$returnBase = WEB_ROOT;
+	} else {
+		$returnBase = WEB_ROOT . "account/";
+	}
 
 	// Get Tenant Account Limits
 	$gtal = $conn->prepare("SELECT account FROM tenant WHERE t_id = :t_id LIMIT 1");
@@ -167,11 +255,11 @@ function add_account_data()
 		if ($accLimit != '0') {
 			if ($data['total_accounts'] < $accLimit) {
 				if ($data['account_name_exists'] > 0) {
-					header("Location: " . WEB_ROOT . "account/?promptStatus=error&promptMessage=" . urlencode("Account name already exists."));
+					header("Location: " . $returnBase . "?promptStatus=error&promptMessage=" . urlencode("Account name already exists."));
 					exit;
 				}
 			} else {
-				header("Location: " . WEB_ROOT . "account/?promptStatus=error&promptMessage=" . urlencode("You've reached your subscription limit"));
+				header("Location: " . $returnBase . "?promptStatus=error&promptMessage=" . urlencode("You've reached your subscription limit"));
 				exit;
 			}
 		}
@@ -197,7 +285,7 @@ function add_account_data()
 	$log->bindParam(':log_action_date', $today_date1, PDO::PARAM_STR);
 	$log->execute();
 
-	header("Location: " . WEB_ROOT . "account/?promptStatus=success&promptMessage=" . urlencode("Account added successfully."));
+	header("Location: " . $returnBase . "?promptStatus=success&promptMessage=" . urlencode("Account added successfully."));
 	exit;
 }
 
@@ -273,10 +361,16 @@ function edit_account_data()
 	$tenantId = $_SESSION['t_id'] ?? 0;
 
 	$editAccountName = trim($_POST['editAccountName'] ?? '');
-	$bankLogo = trim($_POST['bankLogo'] ?? 'default');
-	$cardTheme = trim($_POST['cardTheme'] ?? 'default');
-	$combinedTheme = $bankLogo . '_' . $cardTheme;
+	$combinedTheme = processAccountThemeInputs($_POST['bankLogo'] ?? 'default', $_POST['cardTheme'] ?? 'default');
 	$a_id = ($_POST['a_id'] ?? '');
+
+	$referer = $_SERVER['HTTP_REFERER'] ?? '';
+	$returnTo = $_POST['returnTo'] ?? $_GET['returnTo'] ?? '';
+	if ($returnTo === 'home' || (empty($returnTo) && !empty($referer) && strpos($referer, '/account') === false)) {
+		$returnBase = WEB_ROOT;
+	} else {
+		$returnBase = WEB_ROOT . "account/";
+	}
 
 	// Get Tenant Account Limits
 	$gtal = $conn->prepare("SELECT account FROM tenant WHERE t_id = :t_id LIMIT 1");
@@ -306,24 +400,45 @@ function edit_account_data()
 		if ($accLimit != '0') {
 			if ($data['total_accounts'] < $accLimit) {
 				if ($data['account_name_exists'] > 0) {
-					header("Location: " . WEB_ROOT . "account/?promptStatus=error&promptMessage=" . urlencode("Account name already exists."));
+					header("Location: " . $returnBase . "?promptStatus=error&promptMessage=" . urlencode("Account name already exists."));
 					exit;
 				}
 			} else {
-				header("Location: " . WEB_ROOT . "account/?promptStatus=error&promptMessage=" . urlencode("You've reached your subscription limit"));
+				header("Location: " . $returnBase . "?promptStatus=error&promptMessage=" . urlencode("You've reached your subscription limit"));
 				exit;
 			}
 		}
 	}
 
 	// Get Old Account Details
-	$goad = $conn->prepare("SELECT account_name
+	$goad = $conn->prepare("SELECT account_name, card_theme
 							FROM account
 							WHERE a_id = :a_id
-							AND is_deleted != '1'");
-	$goad->execute([':a_id' => $a_id]);
+							  AND t_id = :t_id
+							  AND is_deleted != '1'");
+	$goad->execute([':a_id' => $a_id, ':t_id' => $tenantId]);
 	$account = $goad->fetch(PDO::FETCH_ASSOC);
 	$goad = null;
+
+	if (!$account) {
+		header("Location: " . $returnBase . "?promptStatus=error&promptMessage=" . urlencode("Access denied. You cannot edit a shared or foreign account."));
+		exit;
+	}
+
+	// If cardTheme is 'custom' but no new file was uploaded and no existingCustomBg was sent, preserve old custom cover if available
+	$rawCardTheme = trim($_POST['cardTheme'] ?? 'default');
+	if ($rawCardTheme === 'custom' && strpos($combinedTheme, '_custom') !== false && !empty($account['card_theme'])) {
+		$oldTheme = $account['card_theme'];
+		$oldUnderscore = strpos($oldTheme, '_');
+		if ($oldUnderscore !== false) {
+			$oldTemplate = substr($oldTheme, $oldUnderscore + 1);
+			if (strpos($oldTemplate, 'custom:') === 0) {
+				$bankLogoPart = substr($combinedTheme, 0, strpos($combinedTheme, '_'));
+				$combinedTheme = $bankLogoPart . '_' . $oldTemplate;
+			}
+		}
+	}
+
 	$oldAccountName = $account['account_name'] ?? null;
 
 	$keyword = 'Old Account Name: <b>' . htmlspecialchars($oldAccountName ?? '', ENT_QUOTES, 'UTF-8') . '</b> <br />';
@@ -331,10 +446,11 @@ function edit_account_data()
 	//  Update Account Data
 	$uad = $conn->prepare("UPDATE account 
 							SET account_name = :account_name, card_theme = :card_theme
-							WHERE a_id = :a_id");
+							WHERE a_id = :a_id AND t_id = :t_id");
 	$uad->bindParam(':account_name', $editAccountName, PDO::PARAM_STR);
 	$uad->bindParam(':card_theme', $combinedTheme, PDO::PARAM_STR);
 	$uad->bindParam(':a_id', $a_id, PDO::PARAM_INT);
+	$uad->bindParam(':t_id', $tenantId, PDO::PARAM_INT);
 	$uad->execute();
 
 	$keyword .= 'New Account Name: <b>' . htmlspecialchars($editAccountName ?? '', ENT_QUOTES, 'UTF-8') . '</b>';
@@ -347,7 +463,7 @@ function edit_account_data()
 	$log->bindParam(':log_action_date', $today_date1, PDO::PARAM_STR);
 	$log->execute();
 
-	header("Location: " . WEB_ROOT . "account/?promptStatus=success&promptMessage=" . urlencode("Account edited successfully."));
+	header("Location: " . $returnBase . "?promptStatus=success&promptMessage=" . urlencode("Account edited successfully."));
 	exit;
 }
 
@@ -363,7 +479,7 @@ function delete_data()
 	header('Content-Type: application/json');
 
 	$input = json_decode(file_get_contents("php://input"), true);
-	$a_id = trim($input['a_id'] ?? '');
+	$a_id = trim($input['a_id'] ?? $_POST['a_id'] ?? $_GET['a_id'] ?? '');
 
 	if (!$a_id) {
 		echo json_encode(['status' => false, 'message' => 'Invalid ID']);
@@ -374,10 +490,16 @@ function delete_data()
 	$gud = $conn->prepare("SELECT account_name
 							FROM account
 							WHERE a_id = :a_id
-							AND is_deleted != '1'");
-	$gud->execute([':a_id' => $a_id]);
+							  AND t_id = :t_id
+							  AND is_deleted != '1'");
+	$gud->execute([':a_id' => $a_id, ':t_id' => $tenantId]);
 	$account = $gud->fetch(PDO::FETCH_ASSOC);
 	$gud = null;
+
+	if (!$account) {
+		echo json_encode(['status' => false, 'message' => 'Access denied. You cannot delete a shared or foreign account.']);
+		exit;
+	}
 
 	$accountName = $account['account_name'] ?? null;
 
@@ -385,10 +507,11 @@ function delete_data()
 		//  Update Account Data
 		$uad = $conn->prepare("UPDATE account 
 								SET date_deleted = :date_deleted, deleted_by = :deleted_by, is_deleted = '1'
-								WHERE a_id = :a_id");
+								WHERE a_id = :a_id AND t_id = :t_id");
 		$uad->bindParam(':date_deleted', $today_date1, PDO::PARAM_STR);
 		$uad->bindParam(':deleted_by', $userId, PDO::PARAM_INT);
 		$uad->bindParam(':a_id', $a_id, PDO::PARAM_INT);
+		$uad->bindParam(':t_id', $tenantId, PDO::PARAM_INT);
 		$uad->execute();
 
 		$keyword = 'Account Name: <b>' . htmlspecialchars($accountName ?? '', ENT_QUOTES, 'UTF-8') . '</b>';

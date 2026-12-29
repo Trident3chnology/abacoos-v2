@@ -50,8 +50,20 @@ function fetch_sub_account_data()
 
 	header('Content-Type: application/json');
 
-	if (!$accountId) {
-		echo json_encode(['error' => 'Account ID missing']);
+	if (!$accountId || !canUserAccessAccount($accountId)) {
+		echo json_encode(['error' => 'Account ID missing or access denied']);
+		exit;
+	}
+
+	$stmtAcc = $conn->prepare("SELECT t_id, added_by FROM account WHERE a_id = :a_id LIMIT 1");
+	$stmtAcc->execute([':a_id' => $accountId]);
+	$accData = $stmtAcc->fetch(PDO::FETCH_ASSOC);
+	$accTenant = (int)($accData['t_id'] ?? 0);
+	$isAccountOwner = ($accData && ($accData['added_by'] == $userId || isUserTenantOwner($userId, $accTenant)));
+	header('X-Account-Is-Shared: ' . ($isAccountOwner ? '0' : '1'));
+
+	if (!canUser('sub_account_view', $userId, $accTenant)) {
+		echo json_encode([]);
 		exit;
 	}
 
@@ -63,6 +75,36 @@ function fetch_sub_account_data()
 	$stmt->execute();
 	$subAccounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	$stmt = null;
+
+	// Calculate balance for each sub-account
+	foreach ($subAccounts as &$subAccount) {
+		$saId = $subAccount['sa_id'];
+		
+		// Get sum of all transactions for this sub-account
+		$balanceStmt = $conn->prepare("
+			SELECT 
+				COALESCE(SUM(CASE WHEN type = 0 THEN amount ELSE 0 END), 0) AS total_inflow,
+				COALESCE(SUM(CASE WHEN type = 1 THEN amount ELSE 0 END), 0) AS total_outflow
+			FROM transaction
+			WHERE sa_id = :sa_id AND is_deleted != '1'
+		");
+		$balanceStmt->bindValue(':sa_id', $saId, PDO::PARAM_INT);
+		$balanceStmt->execute();
+		$balanceData = $balanceStmt->fetch(PDO::FETCH_ASSOC);
+		$balanceStmt = null;
+
+		$inflow = floatval($balanceData['total_inflow'] ?? 0);
+		$outflow = floatval($balanceData['total_outflow'] ?? 0);
+		$balance = $inflow - $outflow;
+
+		$subAccount['balance'] = $balance;
+		$subAccount['total_inflow'] = $inflow;
+		$subAccount['total_outflow'] = $outflow;
+		$subAccount['can_edit'] = $isAccountOwner && canUser('sub_account_edit', $userId, $accTenant);
+		$subAccount['can_delete'] = $isAccountOwner && canUser('sub_account_delete', $userId, $accTenant);
+		$subAccount['is_shared'] = !$isAccountOwner;
+	}
+	unset($subAccount);
 
 	echo json_encode($subAccounts);
 	exit;
@@ -141,6 +183,17 @@ function add_sub_account_data()
 	$addSubAccountName = trim($_POST['addSubAccountName'] ?? '');
 	$addSubAccountNumber = $_POST['addSubAccountNumber'] ?? '';
 	$aId = $_POST['aId'] ?? '';
+
+	$stmtAcc = $conn->prepare("SELECT t_id, added_by FROM account WHERE a_id = :a_id LIMIT 1");
+	$stmtAcc->execute([':a_id' => $aId]);
+	$accData = $stmtAcc->fetch(PDO::FETCH_ASSOC);
+	$accTenant = (int)($accData['t_id'] ?? 0);
+	$isAccountOwner = ($accData && ($accData['added_by'] == $userId || isUserTenantOwner($userId, $accTenant)));
+
+	if (!$isAccountOwner || !canUser('sub_account_add', $userId, $accTenant) || !canUserAccessAccount($aId)) {
+		header("Location: " . WEB_ROOT . "sub-account/?promptStatus=error&promptMessage=" . urlencode("Access denied. You cannot add sub-accounts to a shared account."));
+		exit;
+	}
 
 	// Get Tenant Sub-Account Limits
 	$gtal = $conn->prepare("SELECT sub_account FROM tenant WHERE t_id = :t_id LIMIT 1");
@@ -282,6 +335,17 @@ function edit_sub_account_data()
 	$sa_id = ($_POST['sa_id'] ?? '');
 	$aId = $_GET['aId'] ?? '';
 
+	$stmtSa = $conn->prepare("SELECT a.t_id, a.added_by FROM sub_account sa JOIN account a ON a.a_id = sa.a_id WHERE sa.sa_id = :sa_id LIMIT 1");
+	$stmtSa->execute([':sa_id' => $sa_id]);
+	$saAccData = $stmtSa->fetch(PDO::FETCH_ASSOC);
+	$accTenant = (int)($saAccData['t_id'] ?? 0);
+	$isAccountOwner = ($saAccData && ($saAccData['added_by'] == $userId || isUserTenantOwner($userId, $accTenant)));
+
+	if (!$isAccountOwner || !canUser('sub_account_edit', $userId, $accTenant)) {
+		header("Location: " . WEB_ROOT . "sub-account/?promptStatus=error&promptMessage=" . urlencode("Access denied. You cannot edit sub-accounts on a shared account."));
+		exit;
+	}
+
 	// Get Tenant Sub-Account Limits
 	$gtal = $conn->prepare("SELECT sub_account FROM tenant WHERE t_id = :t_id LIMIT 1");
 	$gtal->execute([':t_id' => $tenantId]);
@@ -374,6 +438,23 @@ function delete_data()
 
 	if (!$sa_id) {
 		echo json_encode(['status' => false, 'message' => 'Invalid ID']);
+		exit;
+	}
+
+	if (!canUser('sub_account_delete')) {
+		echo json_encode(['status' => false, 'message' => 'Access denied. You do not have permission to delete sub-accounts.']);
+		exit;
+	}
+
+	// Verify account access and true ownership
+	$stmtSaAcc = $conn->prepare("SELECT a.t_id, a.added_by FROM sub_account sa JOIN account a ON a.a_id = sa.a_id WHERE sa.sa_id = :sa_id LIMIT 1");
+	$stmtSaAcc->execute([':sa_id' => $sa_id]);
+	$saAccData = $stmtSaAcc->fetch(PDO::FETCH_ASSOC);
+	$accTenant = (int)($saAccData['t_id'] ?? 0);
+	$isAccountOwner = ($saAccData && ($saAccData['added_by'] == $userId || isUserTenantOwner($userId, $accTenant)));
+
+	if (!$isAccountOwner || !canUser('sub_account_delete', $userId, $accTenant)) {
+		echo json_encode(['status' => false, 'message' => 'Access denied. You cannot delete sub-accounts on a shared account.']);
 		exit;
 	}
 

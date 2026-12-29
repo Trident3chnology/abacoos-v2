@@ -7,21 +7,45 @@
 
   var deferredPrompt = null;
   var webRoot = window.WEB_ROOT || '/abacoos-v2/';
-  var swUrl = webRoot.endsWith('/') ? webRoot + 'sw.js' : webRoot + '/sw.js';
+  var appVersion = window.APP_VERSION || '2.3.7';
+  var swUrl = (webRoot.endsWith('/') ? webRoot + 'sw.js' : webRoot + '/sw.js') + '?v=' + encodeURIComponent(appVersion);
+
+  // Proactively purge old stale cache from client-side
+  if (typeof caches !== 'undefined') {
+    caches.delete('abacoos-pwa-v5').catch(function () {});
+  }
 
   // 1. Register Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+
       navigator.serviceWorker
         .register(swUrl)
         .then(function (reg) {
+          // Check for waiting worker
+          if (reg.waiting) {
+            reg.waiting.postMessage({ action: 'skipWaiting' });
+          }
+
+          // Trigger update check on every load
+          if (typeof reg.update === 'function') {
+            reg.update();
+          }
+
           // Check for SW updates
           reg.onupdatefound = function () {
             var installingWorker = reg.installing;
             if (installingWorker) {
               installingWorker.onstatechange = function () {
                 if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  showNotification('New version available. Refresh to update.', 'info');
+                  installingWorker.postMessage({ action: 'skipWaiting' });
                 }
               };
             }
@@ -75,10 +99,14 @@
       existingToast.remove();
     }
 
+    var iconClass = 'fa-info-circle';
+    if (type === 'success') iconClass = 'fa-check-circle';
+    if (type === 'warning') iconClass = 'fa-exclamation-triangle';
+
     var toast = document.createElement('div');
     toast.id = 'pwa-status-toast';
     toast.className = 'pwa-toast pwa-toast-' + (type || 'info');
-    toast.innerHTML = '<span>' + msg + '</span>';
+    toast.innerHTML = '<i class="fas ' + iconClass + ' pwa-toast-icon"></i><span class="pwa-toast-text">' + msg + '</span>';
 
     document.body.appendChild(toast);
 
@@ -131,7 +159,7 @@
         deferredPrompt.prompt();
         deferredPrompt.userChoice.then(function (choiceResult) {
           if (choiceResult.outcome === 'accepted') {
-            console.log('[PWA] User accepted the install prompt');
+            // User accepted the install prompt
           }
           deferredPrompt = null;
           hideInstallPromptBanner();
@@ -166,38 +194,85 @@
       bottom: 24px;
       right: 24px;
       background: #e6e7ee;
-      color: #44476A;
-      padding: 12px 20px;
-      border-radius: 12px;
-      box-shadow: 6px 6px 12px #b8b9be, -6px -6px 12px #ffffff;
-      font-size: 0.88rem;
-      font-weight: 600;
+      color: #334155;
+      padding: 12px 18px;
+      border-radius: 50px;
+      box-shadow: 4px 4px 10px #b8b9be, -4px -4px 10px #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       z-index: 99999;
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(20px) scale(0.96);
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       pointer-events: none;
     }
     .pwa-toast.show {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
-    .pwa-toast-success { border-left: 4px solid #28a745; }
-    .pwa-toast-warning { border-left: 4px solid #f0ad4e; }
-    .pwa-toast-info { border-left: 4px solid #2D4CC8; }
+    .pwa-toast-icon {
+      font-size: 1rem;
+    }
+    .pwa-toast-success {
+      border-left: 3px solid #21AC4D;
+    }
+    .pwa-toast-success .pwa-toast-icon {
+      color: #21AC4D;
+    }
+    .pwa-toast-warning {
+      border-left: 3px solid #f59e0b;
+    }
+    .pwa-toast-warning .pwa-toast-icon {
+      color: #f59e0b;
+    }
+    .pwa-toast-info {
+      border-left: 3px solid #0284c7;
+    }
+    .pwa-toast-info .pwa-toast-icon {
+      color: #0284c7;
+    }
+
+    /* Dark Mode PWA toast */
+    body.dark-mode .pwa-toast {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) !important;
+    }
+    body.dark-mode .pwa-toast-success {
+      border-left: 3px solid #22c55e !important;
+    }
+    body.dark-mode .pwa-toast-success .pwa-toast-icon {
+      color: #4ade80 !important;
+    }
+    body.dark-mode .pwa-toast-warning {
+      border-left: 3px solid #fbbf24 !important;
+    }
+    body.dark-mode .pwa-toast-warning .pwa-toast-icon {
+      color: #fbbf24 !important;
+    }
+    body.dark-mode .pwa-toast-info {
+      border-left: 3px solid #38bdf8 !important;
+    }
+    body.dark-mode .pwa-toast-info .pwa-toast-icon {
+      color: #38bdf8 !important;
+    }
 
     .pwa-install-banner {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(40px);
-      background: #e6e7ee;
-      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
       padding: 12px 18px;
-      box-shadow: 8px 8px 16px #b8b9be, -8px -8px 16px #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25), 0 1px 3px rgba(0, 0, 0, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -221,8 +296,9 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: #e6e7ee;
-      box-shadow: inset 2px 2px 4px #b8b9be, inset -2px -2px 4px #ffffff;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -233,12 +309,12 @@
     }
     .pwa-install-text strong {
       font-size: 0.88rem;
-      color: #31344B;
+      color: #0f172a;
       font-weight: 700;
     }
     .pwa-install-text span {
       font-size: 0.75rem;
-      color: #7e879b;
+      color: #64748b;
     }
     .pwa-install-actions {
       display: flex;
@@ -246,31 +322,58 @@
       gap: 8px;
     }
     .pwa-btn-primary {
-      background: #e6e7ee;
-      color: #2D4CC8;
+      background: #21AC4D;
+      color: #ffffff;
       border: none;
       padding: 7px 16px;
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 3px 3px 6px #b8b9be, -3px -3px 6px #ffffff;
+      box-shadow: none;
       transition: all 0.2s ease;
     }
+    .pwa-btn-primary:hover {
+      background: #19943f;
+    }
     .pwa-btn-primary:active {
-      box-shadow: inset 2px 2px 4px #b8b9be, inset -2px -2px 4px #ffffff;
+      transform: scale(0.97);
     }
     .pwa-btn-dismiss {
       background: transparent;
       border: none;
-      color: #7e879b;
+      color: #94a3b8;
       font-size: 1.25rem;
       line-height: 1;
       padding: 4px 8px;
       cursor: pointer;
+      transition: color 0.15s ease;
     }
     .pwa-btn-dismiss:hover {
-      color: #31344B;
+      color: #0f172a;
+    }
+
+    /* Dark Mode PWA banner overrides */
+    body.dark-mode .pwa-install-banner {
+      background: #1e293b !important;
+      border: 1px solid #334155 !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6) !important;
+    }
+    body.dark-mode .pwa-install-icon {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .pwa-install-text strong {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .pwa-install-text span {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode .pwa-btn-dismiss {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode .pwa-btn-dismiss:hover {
+      color: #f8fafc !important;
     }
   `;
   document.head.appendChild(pwaStyle);

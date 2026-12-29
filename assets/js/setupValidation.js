@@ -64,6 +64,7 @@ function setupValidation(inputId, feedbackId, urlBuilder) {
                 })
                 .catch(err => {
                     if (err.name !== 'AbortError') {
+                        console.error('Validation request failed:', err);
                         feedback.textContent = "Error checking availability.";
                         feedback.style.color = "#d97706";
                         feedback.style.opacity = '1';
